@@ -237,7 +237,7 @@ export function SettingsView({ onNotice }: SettingsViewProps) {
             <Card title="Operativa de stock">
               <div className="space-y-3">
                 <Toggle label="Avisos de stock bajo" checked={preferences.lowStockAlerts} onChange={(v) => updatePreferences({ lowStockAlerts: v })} />
-                <Toggle label="Recordatorio de mermas pendientes" checked={preferences.mermaReminders} onChange={(v) => updatePreferences({ mermaReminders: v })} />
+                <Toggle label="Avisos de incidencias de stock" checked={preferences.mermaReminders} onChange={(v) => updatePreferences({ mermaReminders: v })} />
                 <Toggle label="Mostrar márgenes solo a administradores" checked={preferences.marginsAdminOnly} onChange={(v) => updatePreferences({ marginsAdminOnly: v })} />
                 <Toggle label="Confirmación automática OCR (beta)" checked={preferences.ocrAutoConfirm} onChange={(v) => updatePreferences({ ocrAutoConfirm: v })} />
               </div>
@@ -275,7 +275,7 @@ export function SettingsView({ onNotice }: SettingsViewProps) {
                   onChange={(v) => updatePreferences({ internalCodeFormat: v })}
                 />
                 <TextField
-                  label="Nombre del centro operativo"
+                  label="Nombre del almacén"
                   value={preferences.gardenCenterName}
                   onChange={(v) => updatePreferences({ gardenCenterName: v })}
                 />
@@ -306,9 +306,9 @@ export function SettingsView({ onNotice }: SettingsViewProps) {
           {tab === 'notifications' && (
             <Card title="Alertas y avisos">
               <div className="space-y-3">
-                <Toggle label="Reservas por vencer" checked={preferences.reservationReminders} onChange={(v) => updatePreferences({ reservationReminders: v })} />
+                <Toggle label="Pedidos próximos a su fecha límite" checked={preferences.reservationReminders} onChange={(v) => updatePreferences({ reservationReminders: v })} />
                 <Toggle label="Stock bajo en resumen" checked={preferences.lowStockAlerts} onChange={(v) => updatePreferences({ lowStockAlerts: v })} />
-                <Toggle label="Mermas sin registrar" checked={preferences.mermaReminders} onChange={(v) => updatePreferences({ mermaReminders: v })} />
+                <Toggle label="Incidencias de stock" checked={preferences.mermaReminders} onChange={(v) => updatePreferences({ mermaReminders: v })} />
               </div>
               <div className="mt-5 rounded-xl border border-dashed border-[#dfe6df] bg-[#f0f3e7] p-4 text-sm text-[#4a594d]">
                 Canales push, email y WhatsApp se configurarán en la fase de integración con Semillas Iluro.
@@ -340,12 +340,7 @@ export function SettingsView({ onNotice }: SettingsViewProps) {
                   ]}
                 />
               </div>
-              <div className="mt-5 space-y-3 text-sm text-[#4a594d]">
-                <p>Integraciones previstas: TPV Link, impresoras Zebra, lectores Honeywell y ERP contable.</p>
-                <button type="button" onClick={() => onNotice('Sincronización simulada con TPV Link')} className="rounded-xl border px-4 py-2.5 text-sm font-medium hover:bg-[#f0f3e7]">
-                  Probar conexión TPV
-                </button>
-              </div>
+              <p className="mt-5 text-sm text-[#4a594d]">La conexión con un ERP o el portal de compras se configurará cuando se definan los sistemas que deben compartir el stock.</p>
             </Card>
           )}
         </div>

@@ -316,7 +316,7 @@ function QuickPrefs({ onNotice }: { onNotice: (m: string) => void }) {
   return (
     <div className="space-y-4">
       <Toggle label="Avisos de stock bajo" checked={preferences.lowStockAlerts} onChange={(v) => updatePreferences({ lowStockAlerts: v })} />
-      <Toggle label="Recordatorio de mermas" checked={preferences.mermaReminders} onChange={(v) => updatePreferences({ mermaReminders: v })} />
+      <Toggle label="Avisos de incidencias de stock" checked={preferences.mermaReminders} onChange={(v) => updatePreferences({ mermaReminders: v })} />
       <Toggle label="Animaciones de interfaz" checked={preferences.animateTransitions} onChange={(v) => updatePreferences({ animateTransitions: v })} />
       <Toggle label="Mostrar fotos de producto" checked={preferences.showProductPhotos} onChange={(v) => updatePreferences({ showProductPhotos: v })} />
       <p className="text-xs text-[#4a594d]">Los cambios se aplican al instante. Más opciones en Configuración.</p>

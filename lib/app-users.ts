@@ -1,6 +1,6 @@
 import { getInitials } from '@/lib/app-preferences'
 
-export type UserRole = 'Administrador' | 'Almacén' | 'Ventas' | 'Planta exterior' | 'Recepción'
+export type UserRole = 'Administrador' | 'Almacén' | 'Ventas' | 'Preparación' | 'Entradas'
 export type UserStatus = 'active' | 'inactive'
 
 export type AppUser = {
@@ -20,14 +20,14 @@ export type AppUser = {
 
 const STORAGE_KEY = 'iluro-stock-users-v1'
 
-export const USER_ROLES: UserRole[] = ['Administrador', 'Almacén', 'Ventas', 'Planta exterior', 'Recepción']
+export const USER_ROLES: UserRole[] = ['Administrador', 'Almacén', 'Ventas', 'Preparación', 'Entradas']
 
 export const PERMISSION_OPTIONS = [
   'Ver márgenes',
   'Gestionar usuarios',
   'Registrar entradas',
   'Registrar salidas',
-  'Gestionar reservas',
+  'Gestionar pedidos',
   'Confirmar OCR',
   'Exportar datos',
   'Editar procedencias',
@@ -58,7 +58,7 @@ export const DEFAULT_APP_USERS: AppUser[] = [
     department: 'Almacén principal',
     status: 'active',
     permissions: ['Registrar entradas', 'Registrar salidas', 'Exportar datos'],
-    notes: 'Entradas, salidas, mermas y recuentos en almacén.',
+    notes: 'Entradas, salidas, ajustes y recuentos en almacén.',
     lastAccess: 'Hoy, 09:01',
     createdAt: '2024-02-14',
   },
@@ -69,38 +69,38 @@ export const DEFAULT_APP_USERS: AppUser[] = [
     email: 'ventas@iluro.example',
     phone: '+34 971 000 003',
     role: 'Ventas',
-    department: 'Mostrador',
+    department: 'Comercial B2B',
     status: 'active',
-    permissions: ['Gestionar reservas', 'Registrar salidas'],
-    notes: 'Consulta de stock, reservas y atención en mostrador.',
+    permissions: ['Gestionar pedidos', 'Registrar salidas'],
+    notes: 'Consulta de stock, reservas y seguimiento de clientes profesionales.',
     lastAccess: 'Hoy, 08:47',
     createdAt: '2024-03-05',
   },
   {
     id: 'u-exterior',
-    displayName: 'Usuario Planta exterior',
-    username: 'planta.exterior',
-    email: 'exterior@iluro.example',
+    displayName: 'Usuario Preparación',
+    username: 'preparacion',
+    email: 'preparacion@iluro.example',
     phone: '+34 971 000 004',
-    role: 'Planta exterior',
-    department: 'Invernadero A',
+    role: 'Preparación',
+    department: 'Preparación de pedidos',
     status: 'active',
     permissions: ['Registrar entradas', 'Registrar salidas'],
-    notes: 'Gestión de plantas de exterior e invernadero A.',
+    notes: 'Preparación de referencias y expediciones.',
     lastAccess: 'Ayer, 16:40',
     createdAt: '2024-04-18',
   },
   {
     id: 'u-recepcion',
-    displayName: 'Usuario Recepción',
+    displayName: 'Usuario Entradas',
     username: 'recepcion',
     email: 'recepcion@iluro.example',
     phone: '+34 971 000 005',
-    role: 'Recepción',
+    role: 'Entradas',
     department: 'Muelle de entrada',
     status: 'inactive',
     permissions: ['Registrar entradas', 'Confirmar OCR'],
-    notes: 'Cuenta desactivada temporalmente · sustituto en mostrador.',
+    notes: 'Cuenta desactivada temporalmente · apoyo en expedición.',
     lastAccess: '12 feb, 09:15',
     createdAt: '2024-06-01',
   },
@@ -112,7 +112,12 @@ export function loadAppUsers(): AppUser[] {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return DEFAULT_APP_USERS
     const parsed = JSON.parse(raw) as AppUser[]
-    return parsed.length > 0 ? parsed : DEFAULT_APP_USERS
+    return parsed.length > 0 ? parsed.map(user => ({
+      ...user,
+      role: String(user.role) === 'Planta exterior' ? 'Preparación' : String(user.role) === 'Recepción' ? 'Entradas' : user.role,
+      department: user.department === 'Mostrador' ? 'Comercial B2B' : user.department === 'Invernadero A' ? 'Preparación de pedidos' : user.department,
+      permissions: user.permissions.map(permission => permission === 'Gestionar reservas' ? 'Gestionar pedidos' : permission),
+    })) : DEFAULT_APP_USERS
   } catch {
     return DEFAULT_APP_USERS
   }
@@ -165,10 +170,10 @@ export function defaultPermissionsForRole(role: UserRole): string[] {
     case 'Almacén':
       return ['Registrar entradas', 'Registrar salidas', 'Exportar datos']
     case 'Ventas':
-      return ['Gestionar reservas', 'Registrar salidas']
-    case 'Planta exterior':
+      return ['Gestionar pedidos', 'Registrar salidas']
+    case 'Preparación':
       return ['Registrar entradas', 'Registrar salidas']
-    case 'Recepción':
+    case 'Entradas':
       return ['Registrar entradas', 'Confirmar OCR']
     default:
       return []

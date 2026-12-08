@@ -45,13 +45,12 @@ import {
   activityLog,
   iluroFamilies,
   computeAppMetrics,
-  locationZone,
+  iluroLocations,
   productStatus,
   products,
   stockTotals,
   type ActivityLogEntry,
   type AppMetrics,
-  type LocationZone,
   type Movement,
   type Product,
   type Procedencia,
@@ -60,7 +59,7 @@ import {
 import { expiryStatus } from '@/lib/reservation-expiry'
 import { getLocationImage, getProductImage } from '@/lib/media'
 
-import { INITIAL_STOCK, loadStock, saveStock, moveStock, receiveStock, reserveStock, normalizeStockText, type StockEntry, type StockWorkspace } from '@/lib/stock-workspace'
+import { INITIAL_STOCK, loadStock, saveStock, moveStock, receiveStock, reserveOrder, closeOrder, normalizeStockText, type OrderDraft, type StockEntry, type StockWorkspace } from '@/lib/stock-workspace'
 import { StockMovementForm } from '@/components/stock-movement-form'
 import type { ParsedAlbaran } from '@/lib/parse-albaran-pdf'
 
@@ -91,7 +90,7 @@ function PageContent() {
   useEffect(() => setStock(loadStock()), [])
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('Todos')
-  const [zoneFilter, setZoneFilter] = useState<'Todas' | LocationZone>('Todas')
+  const [zoneFilter, setZoneFilter] = useState('Todas')
   const [selected, setSelected] = useState<string[]>([])
   const [grid, setGrid] = useState(preferences.defaultInventoryView === 'grid')
   const [notice, setNotice] = useState('')
@@ -109,7 +108,7 @@ function PageContent() {
   const filtered = useMemo(() => stock.products.filter(item => {
     if (active === 'Existencias' && recordId && item.id !== recordId) return false
     const status = productStatus(item)
-    const zones = item.procedencias.map(lot=>locationZone(lot.location || item.location))
+    const zones = item.procedencias.map(lot => lot.location || item.location)
     const details = normalizeStockText([
       item.name,item.category,item.subcategory,item.format,item.location,item.reference,item.internalCode,
       ...item.procedencias.flatMap(lot=>[lot.supplier,lot.lot,lot.barcode,lot.phytosanitaryPassport,lot.location]),
@@ -287,11 +286,13 @@ function PageContent() {
             <Movements action={action} movements={stock.movements} metrics={metrics} openForm={() => setMovementForm(true)}
               recordId={recordId} onClearRecord={() => go('Movimientos')} />
           </>}
-          {active === 'Reservas' && <ReservationsView action={action} reservations={stock.reservations} metrics={metrics} products={stock.products}
+          {active === 'Reservas' && <ReservationsView reservations={stock.reservations} metrics={metrics} products={stock.products}
             recordId={recordId} onClearRecord={() => go('Reservas')}
-            onReserve={reservation=>updateStock(current=>reserveStock(current,reservation,profile.displayName),'Reserva aplicada a existencias.')} />}
+            onReserve={draft => updateStock(current => reserveOrder(current, draft, profile.displayName), 'Pedido reservado.')}
+            onCloseOrder={(id, operation) => updateStock(current => closeOrder(current, id, operation, profile.displayName),
+              operation === 'dispatch' ? 'Expedición registrada.' : 'Pedido cancelado. Stock liberado.')} />}
           {active === 'Recepción' && <Reception onEntry={receiveEntry} onDocument={receiveDocument} products={stock.products} createOnly={createOnly} />}
-          {active === 'Ubicaciones' && <Locations action={action} locations={metrics.locations} />}
+          {active === 'Ubicaciones' && <Locations locations={metrics.locations} onLocation={name => { go('Existencias'); setZoneFilter(name) }} />}
           {active === 'Informes' && <Reports action={action} metrics={metrics} />}
           {active === 'Usuarios' && isAdmin && <UsersPanel onNotice={action} />}
           {active === 'Usuarios' && !isAdmin && (
@@ -351,7 +352,7 @@ function PageContent() {
   )
 }
 
-function Heading({ title, subtitle, action, actionLabel }: { title: string; subtitle: string; action?: () => void; actionLabel?: string }) {
+function Heading({ title, subtitle, action, actionLabel, actionIcon: Icon = Plus }: { title: string; subtitle: string; action?: () => void; actionLabel?: string; actionIcon?: typeof Plus }) {
   return (
     <div className="stock-section-heading">
       <div>
@@ -360,28 +361,10 @@ function Heading({ title, subtitle, action, actionLabel }: { title: string; subt
       </div>
       {action && (
         <button onClick={action} className="stock-primary inline-flex items-center gap-2">
-          <Plus className="size-4" />
+          <Icon className="size-4" aria-hidden />
           {actionLabel}
         </button>
       )}
-    </div>
-  )
-}
-
-function Stat({ icon: Icon, label, value, change, tone }: { icon: typeof Boxes; label: string; value: string; change: string; tone: 'up' | 'down' | 'neutral' }) {
-  return (
-    <div className="rounded-2xl border border-[#cdd7c8] bg-white p-4">
-      <div className="flex items-center gap-2 text-[11px] font-semibold text-[#738178]">
-        <Icon className="size-4 text-[#85a38b]" />
-        {label}
-        <Ellipsis className="ml-auto size-4 text-[#b0bab1]" />
-      </div>
-      <div className="mt-4 text-[25px] font-semibold">{value}</div>
-      <div className={`mt-1 flex items-center gap-1 text-xs ${tone === 'up' ? 'text-[#3c9561]' : tone === 'down' ? 'text-[#d66c63]' : 'text-[#7f8e83]'}`}>
-        {tone === 'up' ? <ArrowUpRight className="size-3" /> : tone === 'down' ? <ArrowDownLeft className="size-3" /> : null}
-        {change}
-        <span className="text-[#4a594d]">vs. mes anterior</span>
-      </div>
     </div>
   )
 }
@@ -442,7 +425,7 @@ function Overview({ go, metrics, stock, onProduct, onStockFilter }: {
   onProduct: (item: Product) => void
   onStockFilter: (status: string) => void
 }) {
-  const { totals, reservations: { alerts } } = metrics
+  const { totals, reservationAlerts: alerts } = metrics
   const byAvailability = stock.products
     .map(product => ({ product, status: productStatus(product), available: stockTotals(product).available }))
     .sort((a, b) => a.available - b.available || a.product.name.localeCompare(b.product.name, 'es'))
@@ -450,11 +433,18 @@ function Overview({ go, metrics, stock, onProduct, onStockFilter }: {
   const low = byAvailability.filter(item => item.status === 'Stock bajo')
   const visibleOut = out.slice(0, Math.max(2, 5 - low.length))
   const stockAlerts = [...visibleOut, ...low.slice(0, 5 - visibleOut.length)]
+  const seenOrders = new Set<string>()
+  const pendingOrders = alerts.filter(({ reservation }) => {
+    const key = reservation.orderId || reservation.id
+    if (seenOrders.has(key)) return false
+    seenOrders.add(key)
+    return true
+  })
   const recent = stock.movements.slice(0, 5)
 
   return (
     <div className="stock-overview">
-      <Heading title="Resumen de stock" subtitle="Consulta qué referencias y reservas requieren atención." action={() => go('Recepción')} actionLabel="Registrar entrada" />
+      <Heading title="Resumen de stock" subtitle="Disponibilidad del catálogo y pedidos pendientes de expedición." action={() => go('Reservas')} actionLabel="Ver pedidos B2B" actionIcon={ChevronRight} />
 
       <dl className="stock-overview-totals" aria-label="Totales de almacén">
         {([
@@ -472,7 +462,7 @@ function Overview({ go, metrics, stock, onProduct, onStockFilter }: {
 
       <nav className="stock-overview-jump" aria-label="Ir a un bloque del resumen">
         <a href="#stock-alert-heading">Bajo mínimos <span>{totals.low + totals.out}</span></a>
-        <a href="#reservation-alert-heading">Reservas <span>{alerts.length}</span></a>
+        <a href="#reservation-alert-heading">Pedidos <span>{pendingOrders.length}</span></a>
         <a href="#movement-overview-heading">Movimientos <span>{recent.length}</span></a>
       </nav>
 
@@ -508,18 +498,18 @@ function Overview({ go, metrics, stock, onProduct, onStockFilter }: {
 
         <section className="stock-overview-section" aria-labelledby="reservation-alert-heading">
           <div className="stock-overview-section-head">
-            <h2 id="reservation-alert-heading">Reservas por atender</h2>
-            <button type="button" className="stock-overview-link" onClick={() => go('Reservas')}>Ver reservas <ChevronRight size={14} aria-hidden /></button>
+            <h2 id="reservation-alert-heading">Pedidos por preparar</h2>
+            <button type="button" className="stock-overview-link" onClick={() => go('Reservas')}>Ver pedidos <ChevronRight size={14} aria-hidden /></button>
           </div>
-          {alerts.length > 0 ? (
+          {pendingOrders.length > 0 ? (
             <ul>
-              {alerts.slice(0, 5).map(({ reservation, daysLeft }) => (
+              {pendingOrders.slice(0, 5).map(({ reservation, daysLeft }) => (
                 <li key={reservation.id}>
                   <button type="button" className="stock-overview-row" onClick={() => go('Reservas', reservation.id)}>
                     <span className="stock-overview-symbol"><CalendarDays size={18} aria-hidden /></span>
                     <span className="stock-overview-row-copy">
-                      <strong>{reservation.product}</strong>
-                      <small>{reservation.client} · {reservation.quantity} {reservation.quantity === 1 ? 'formato' : 'formatos'}</small>
+                      <strong>{reservation.client}</strong>
+                      <small>{reservation.orderReference || reservation.product}</small>
                     </span>
                     <span className="stock-overview-value" data-urgent={daysLeft <= 1 || undefined}>
                       <strong>{expiryStatus(daysLeft)}</strong>
@@ -530,7 +520,7 @@ function Overview({ go, metrics, stock, onProduct, onStockFilter }: {
                 </li>
               ))}
             </ul>
-          ) : <p className="stock-overview-empty">No hay reservas vencidas ni con vencimiento en los próximos siete días.</p>}
+          ) : <p className="stock-overview-empty">No hay pedidos pendientes con fecha límite en los próximos siete días ni vencidos.</p>}
         </section>
       </div>
 
@@ -587,8 +577,8 @@ function Inventory({
   filtered: Product[]
   filter: string
   setFilter: (f: string) => void
-  zoneFilter: 'Todas' | LocationZone
-  setZoneFilter: (z: 'Todas' | LocationZone) => void
+  zoneFilter: string
+  setZoneFilter: (location: string) => void
   query: string
   setQuery: (q: string) => void
   selected: string[]
@@ -659,8 +649,8 @@ function Inventory({
           </div>
           <div>
             <label htmlFor="stock-filter-zone">Ubicación</label>
-            <select id="stock-filter-zone" value={zoneFilter} onChange={(e) => setZoneFilter(e.target.value as 'Todas' | LocationZone)}>
-              {(['Todas', 'Interior', 'Exterior', 'Cuarentena'] as const).map(zone => <option key={zone}>{zone}</option>)}
+            <select id="stock-filter-zone" value={zoneFilter} onChange={(e) => setZoneFilter(e.target.value)}>
+              {['Todas', ...iluroLocations].map(zone => <option key={zone}>{zone}</option>)}
             </select>
           </div>
         </div>
@@ -749,7 +739,7 @@ function ProcedenciasTable({ procedencias, location }: { procedencias: Procedenc
       <table className="w-full min-w-[860px] text-left text-sm">
         <thead>
           <tr className="text-[11px] font-semibold uppercase tracking-wide text-[#4a594d]">
-            <th className="pb-2 pr-4">Proveedor</th>
+            <th className="pb-2 pr-4">Origen del lote</th>
             <th className="pb-2 pr-4">Lote / ubicación</th>
             <th className="pb-2 pr-4">Código barras</th>
             <th className="pb-2 pr-4">Pasaporte</th>
@@ -886,8 +876,8 @@ function Movements({ action, movements, metrics, openForm, recordId, onClearReco
   recordId: string | null; onClearRecord: () => void
 }) {
   const [typeFilter, setTypeFilter] = useState('Todos')
-  const types = ['Todos', 'Entrada', 'Salida', 'Reserva', 'Liberación', 'Merma', 'Rotura', 'Ajuste', 'Inmovilizado']
-  const { month, reservations: resMetrics } = metrics
+  const types = ['Todos', ...new Set(movements.map(movement => movement.type))]
+  const { activity } = metrics
   const filtered = movements.filter(m => recordId
     ? m.id === recordId
     : typeFilter === 'Todos' || m.type === typeFilter)
@@ -898,11 +888,10 @@ function Movements({ action, movements, metrics, openForm, recordId, onClearReco
       {recordId ? (
         <button type="button" className="stock-overview-link mb-3" onClick={onClearRecord}>Ver todos los movimientos</button>
       ) : <>
-        <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
-          <Stat icon={ArrowDownLeft} label="ENTRADAS ESTE MES" value={String(month.entries)} change={`+${month.entriesDeltaPct}%`} tone="up" />
-          <Stat icon={ArrowUpRight} label="SALIDAS Y MERMAS" value={String(month.exitsAndMermas)} change={`+${month.exitsDeltaPct}%`} tone="neutral" />
-          <Stat icon={Bookmark} label="RESERVAS ACTIVAS" value={String(resMetrics.active)} change={resMetrics.activeDelta.change} tone={resMetrics.activeDelta.tone} />
-          <Stat icon={CircleAlert} label="MERMAS SIN ANOTAR" value={String(month.mermasPending)} change="+1" tone="down" />
+        <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-3">
+          <ReportCard icon={ArrowDownLeft} title="Entradas registradas" value={String(activity.received)} detail="Formatos incorporados" />
+          <ReportCard icon={ArrowUpRight} title="Salidas registradas" value={String(activity.dispatched)} detail="Formatos expedidos" />
+          <ReportCard icon={Bookmark} title="Formatos comprometidos" value={String(metrics.totals.reserved)} detail="Pedidos pendientes" />
         </div>
 
         <div className="mb-4 flex flex-wrap gap-1 rounded-xl bg-[#f0f4f0] p-1 text-xs font-medium text-[#7f8e83]">
@@ -955,61 +944,79 @@ function Movements({ action, movements, metrics, openForm, recordId, onClearReco
   )
 }
 
-function ReservationsView({ action, reservations: list, metrics, products, onReserve, recordId, onClearRecord }: {
-  action: (m: string) => void; reservations: Reservation[]; metrics: AppMetrics; products: Product[];
-  onReserve: (r: Reservation) => boolean; recordId: string | null; onClearRecord: () => void
+function ReservationsView({ reservations: list, metrics, products, onReserve, onCloseOrder, recordId, onClearRecord }: {
+  reservations: Reservation[]
+  metrics: AppMetrics
+  products: Product[]
+  onReserve: (draft: OrderDraft) => boolean
+  onCloseOrder: (id: string, operation: 'dispatch' | 'cancel') => boolean
+  recordId: string | null
+  onClearRecord: () => void
 }) {
   const [wizardOpen, setWizardOpen] = useState(false)
-  const statusStyle: Record<string, string> = {
-    Activa: 'bg-[#e3f5e8] text-[#328354]',
-    Vencida: 'bg-[#fde3e0] text-[#c55f58]',
-    Retirada: 'bg-[#e6eedb] text-[#4a594d]',
+  const [confirmation, setConfirmation] = useState<{ id: string; operation: 'dispatch' | 'cancel' } | null>(null)
+  const grouped = new Map<string, Reservation[]>()
+  for (const line of list) {
+    const key = line.orderId || line.id
+    const order = grouped.get(key)
+    if (order) order.push(line)
+    else grouped.set(key, [line])
   }
-  const { active, expiring, withdrawnMonth, activeDelta, expiringDelta, withdrawnDelta, alerts } = metrics.reservations
-  const visible = recordId ? list.filter(reservation => reservation.id === recordId) : list
+
+  const orders = [...grouped.values()].filter(lines => !recordId || lines.some(line => line.id === recordId))
   return (
     <>
-      <Heading title="Reservas" subtitle="Unidades reservadas reducen la disponibilidad sin retirar el stock físico" action={() => setWizardOpen(true)} actionLabel="Nueva reserva" />
-      {recordId ? (
-        <button type="button" className="stock-overview-link mb-3" onClick={onClearRecord}>Ver todas las reservas</button>
-      ) : <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-3">
-        <Stat icon={Bookmark} label="RESERVAS ACTIVAS" value={String(active)} change={activeDelta.change} tone={activeDelta.tone} />
-        <Stat icon={CircleAlert} label="POR ATENDER" value={String(expiring)} change={expiringDelta.change} tone={expiringDelta.tone} />
-        <Stat icon={CheckCircle2} label="RETIRADAS ESTE MES" value={String(withdrawnMonth)} change={withdrawnDelta.change} tone={withdrawnDelta.tone} />
-      </div>}
-      <div className="overflow-hidden rounded-2xl border bg-white">
-        {visible.map((r) => {
-          const overdue = alerts.some(alert => alert.reservation.id === r.id && alert.daysLeft < 0)
-          const status = overdue ? 'Vencida' : r.status
+      <Heading title="Pedidos B2B" subtitle="Reserva formatos para clientes profesionales y registra su expedición."
+        action={() => setWizardOpen(open => !open)} actionLabel="Nuevo pedido" />
+      {wizardOpen && <ReservationWizard products={products} onCreate={onReserve} onClose={() => setWizardOpen(false)} />}
+      {recordId && <button type="button" className="stock-overview-link mb-3" onClick={onClearRecord}>Ver todos los pedidos</button>}
+      {orders.length === 0 && <p className="stock-inventory-empty">Todavía no hay pedidos registrados.</p>}
+      <div className="grid gap-3">
+        {orders.map(lines => {
+          const order = lines[0]
+          const selected = lines.some(line => line.id === recordId)
+          const deadline = metrics.reservationAlerts.find(alert => alert.reservation.id === order.id)
+          const open = order.status === 'Activa' || order.status === 'Vencida'
+          const status = order.status === 'Cancelada' ? 'Cancelado' : order.status === 'Retirada' ? 'Expedido'
+            : deadline && deadline.daysLeft < 0 ? 'Fuera de plazo' : 'Pendiente de expedición'
           return (
-            <div key={r.id} id={recordId === r.id ? 'stock-selected-record' : undefined}
-              tabIndex={recordId === r.id ? -1 : undefined} className="flex flex-col gap-3 border-b px-5 py-5 last:border-0 sm:flex-row sm:items-center">
-              <ProductThumb productName={r.product} className="size-11 rounded-xl" />
-              <div className="min-w-0 flex-1">
-                <p className="font-medium">{r.product}</p>
-                <p className="text-sm text-[#4a594d]">
-                  {r.quantity} uds. · {r.client}
-                </p>
-                <p className="mt-1 text-xs text-[#4a594d]">{r.notes}</p>
+            <article key={order.orderId || order.id} className="stock-order-card"
+              id={selected ? 'stock-selected-record' : undefined} tabIndex={selected ? -1 : undefined}>
+              <div className="stock-order-head">
+                <div>
+                  <h2>{order.orderReference || order.client}</h2>
+                  <p>{order.orderReference ? order.client : 'Compromiso de stock'} · {order.date}</p>
+                </div>
+                <span>{status}</span>
               </div>
-              <div className="flex items-center gap-3">
-                <span className="text-sm text-[#4a594d]">{r.date}</span>
-                <span className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${statusStyle[status]}`}>{status}</span>
-                <button onClick={() => action(`Opciones de reserva ${r.id}`)} aria-label="Más opciones">
-                  <MoreHorizontal className="size-5 text-[#6d826f]" />
-                </button>
-              </div>
-            </div>
+              {order.notes && <p className="mb-2 text-sm text-[#4a594d]">{order.notes}</p>}
+              <ul>
+                {lines.map(line => {
+                  const product = products.find(item => item.id === line.productId)
+                  return <li key={line.id}>
+                    <span><strong>{line.product}</strong><small>{[product?.reference || product?.internalCode, product?.format].filter(Boolean).join(' · ')}</small></span>
+                    <b>{line.quantity} {line.quantity === 1 ? 'formato' : 'formatos'}</b>
+                  </li>
+                })}
+              </ul>
+              {open && (confirmation?.id === order.id ? (
+                <div className="stock-order-actions">
+                  <p>{confirmation.operation === 'dispatch' ? 'Los formatos reservados saldrán del almacén.' : 'Los formatos reservados volverán a estar disponibles.'}</p>
+                  <button type="button" className="stock-primary" onClick={() => {
+                    if (onCloseOrder(order.id, confirmation.operation)) setConfirmation(null)
+                  }}>{confirmation.operation === 'dispatch' ? 'Confirmar expedición' : 'Confirmar cancelación'}</button>
+                  <button type="button" className="stock-secondary" onClick={() => setConfirmation(null)}>Volver</button>
+                </div>
+              ) : (
+                <div className="stock-order-actions">
+                  <button type="button" className="stock-primary" onClick={() => setConfirmation({ id: order.id, operation: 'dispatch' })}>Registrar expedición</button>
+                  <button type="button" className="stock-secondary" onClick={() => setConfirmation({ id: order.id, operation: 'cancel' })}>Cancelar pedido</button>
+                </div>
+              ))}
+            </article>
           )
         })}
       </div>
-      
-      <ReservationWizard
-        open={wizardOpen}
-        onClose={() => setWizardOpen(false)}
-        products={products}
-        onCreate={onReserve}
-      />
     </>
   )
 }
@@ -1026,107 +1033,36 @@ function Reception({ onEntry, onDocument, products, createOnly }: { onEntry: (en
 
   return (
     <>
-      <Heading
-        title="Recepción"
-        subtitle="Registra formatos por referencia y lote, con albarán o a mano."
-        action={() => openManual()}
-        actionLabel="Entrada a mano"
-      />
-      {!createOnly && <ReceptionWizard onComplete={onDocument} onCreateFicha={openManual} />}
-      <div className="my-8 flex items-center gap-4" role="separator">
-        <span className="h-px flex-1 bg-[#d7ddd8]" />
-        <h2 className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#4a594d]">O, si no hay documento</h2>
-        <span className="h-px flex-1 bg-[#d7ddd8]" />
-      </div>
+      <Heading title="Entradas de stock" subtitle="Incorpora formatos al catálogo disponible por referencia, lote y ubicación." />
       <div id="manual-entry-wizard" className="stock-scroll-target">
         <ManualEntryWizard key={`${manualQuery}-${manualNonce}`} products={products} onComplete={onEntry} initialQuery={manualQuery} />
       </div>
+      {!createOnly && <details className="stock-optional-import">
+        <summary>Importar líneas desde un albarán</summary>
+        <ReceptionWizard onComplete={onDocument} onCreateFicha={openManual} />
+      </details>}
     </>
   )
 }
 
-function Locations({ action, locations }: { action: (m: string) => void; locations: AppMetrics['locations'] }) {
+function Locations({ locations, onLocation }: { locations: AppMetrics['locations']; onLocation: (name: string) => void }) {
   return (
     <>
-      <Heading title="Ubicaciones" subtitle="Consulta dónde está cada producto, incluida la cuarentena fitosanitaria" action={() => action('Nueva ubicación preparada')} actionLabel="Añadir ubicación" />
+      <Heading title="Zonas de almacén" subtitle="Consulta en qué zona se guarda cada referencia antes de preparar el pedido." />
       <div className="grid gap-4 md:grid-cols-2">
-        {locations.map((l) => (
-          <div key={l.name} className="overflow-hidden rounded-2xl border bg-white">
-            <div className="relative h-28">
-              <img src={getLocationImage(l.name)} alt={l.name} className="h-full w-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/45 to-transparent" />
-              <div className={`absolute bottom-3 left-3 flex size-10 items-center justify-center rounded-xl shadow-sm ${l.name.includes('Cuarentena') ? 'bg-[#e8f1e4] text-[#064b2e]' : 'bg-white/95 text-[#07653c]'}`}>
-                {l.name.includes('Cuarentena') ? <Lock className="size-5" /> : <MapPin className="size-5" />}
-              </div>
-              <button onClick={() => action(`Editando ${l.name}`)} className="absolute right-3 top-3 rounded-lg bg-white/90 p-1.5 backdrop-blur-sm">
-                <Ellipsis className="size-5 text-[#4a594d]" />
-              </button>
-            </div>
-            <div className="p-5">
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="font-semibold">{l.name}</h3>
-                <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                  l.zone === 'Cuarentena' ? 'bg-[#e8f1e4] text-[#064b2e]' : l.zone === 'Exterior' ? 'bg-[#e8f1e4] text-[#07653c]' : 'bg-[#f0f4f0] text-[#4a594d]'
-                }`}>
-                  {l.zone}
-                </span>
-              </div>
-              <p className="mt-1 text-sm text-[#4a594d]">{l.description}</p>
-              <p className="mt-4 text-xl font-semibold">
-                {l.items} referencias · {l.units.toLocaleString('es-ES')} uds.
-              </p>
-            </div>
-          </div>
+        {locations.map(location => (
+          <button type="button" key={location.name} onClick={() => onLocation(location.name)}
+            className="overflow-hidden rounded-2xl border bg-white text-left hover:border-[#9faf9e]">
+            <img src={getLocationImage(location.name)} alt="" className="h-28 w-full object-cover" />
+            <span className="block p-5">
+              <strong className="block">{location.name}</strong>
+              <span className="mt-1 block text-sm text-[#4a594d]">{location.description}</span>
+              <span className="mt-3 block font-semibold text-[#064b2e]">{location.items} referencias · {location.units.toLocaleString('es-ES')} formatos</span>
+            </span>
+          </button>
         ))}
       </div>
     </>
-  )
-}
-
-function MovementBarChart({ chart }: { chart: AppMetrics['month']['movementChart'] }) {
-  const max = Math.max(...chart.map((b) => b.value), 1)
-  const chartHeight = 176
-
-  return (
-    <div className="mt-8">
-      <div className="mb-4 flex flex-wrap items-center gap-4 text-[11px] font-medium text-[#4a594d]">
-        <span className="flex items-center gap-1.5">
-          <i className="inline-block size-2.5 rounded-sm bg-[#5a9a6a]" />
-          Entradas
-        </span>
-        <span className="flex items-center gap-1.5">
-          <i className="inline-block size-2.5 rounded-sm bg-[#eacb8d]" />
-          Salidas y mermas
-        </span>
-      </div>
-
-      <div className="relative rounded-xl bg-[#fafbfa] px-3 pb-2 pt-6 sm:px-5">
-        <div className="pointer-events-none absolute inset-x-3 top-6 bottom-10 flex flex-col justify-between sm:inset-x-5">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="border-t border-dashed border-[#e8ece8]" />
-          ))}
-        </div>
-
-        <div className="relative flex items-end justify-between gap-2 sm:gap-4" style={{ height: chartHeight }}>
-          {chart.map((bar) => {
-            const totalH = Math.max(Math.round((bar.value / max) * (chartHeight - 28)), 16)
-            const entriesH = Math.round((bar.entries / bar.value) * totalH)
-            const exitsH = totalH - entriesH
-
-            return (
-              <div key={bar.label} className="flex flex-1 flex-col items-center justify-end" style={{ height: chartHeight }}>
-                <span className="mb-2 text-[11px] font-semibold tabular-nums text-[#4a594d]">{bar.value}</span>
-                <div className="flex w-full max-w-14 flex-col justify-end overflow-hidden rounded-t-xl shadow-sm" style={{ height: totalH }}>
-                  <div className="bg-gradient-to-t from-[#4a8560] to-[#7fb892]" style={{ height: entriesH }} title={`${bar.entries} entradas`} />
-                  <div className="bg-gradient-to-t from-[#d4a84a] to-[#edd9a0]" style={{ height: exitsH }} title={`${bar.exits} salidas`} />
-                </div>
-                <span className="mt-3 text-xs font-medium capitalize text-[#4a594d]">{bar.label}</span>
-              </div>
-            )
-          })}
-        </div>
-      </div>
-    </div>
   )
 }
 
@@ -1342,27 +1278,18 @@ function ActivityLogPanel({ entries, onExport }: { entries: ActivityLogEntry[]; 
   )
 }
 
-function Reports({ action, metrics }: { action: (m: string) => void; metrics: AppMetrics }) {
-  const { totals, month } = metrics
+function Reports({ action, metrics }: { action: (message: string) => void; metrics: AppMetrics }) {
+  const { totals, activity } = metrics
+
   return (
     <>
-      <Heading title="Informes" subtitle="Exporta el histórico y consulta la evolución de existencias" action={() => action('Informe descargado')} actionLabel="Exportar informe" />
+      <Heading title="Informes" subtitle="Disponibilidad del catálogo y actividad registrada en el almacén." />
       <div className="grid gap-4 md:grid-cols-3">
-        <ReportCard title="Unidades físicas" value={totals.physical.toLocaleString('es-ES')} detail="Total en almacén e invernaderos" icon={Boxes} />
-        <ReportCard title="Disponibles para venta" value={totals.available.toLocaleString('es-ES')} detail="Tras reservas e inmovilizado" icon={Leaf} />
-        <ReportCard title="Mermas este mes" value={String(month.mermasRecorded)} detail="Roturas, deterioro y pérdidas" icon={CircleAlert} />
+        <ReportCard title="Formatos disponibles" value={totals.available.toLocaleString('es-ES')} detail="Listos para comprometer en pedidos" icon={Boxes} />
+        <ReportCard title="Entradas registradas" value={String(activity.received)} detail="Formatos incorporados en el historial" icon={ArrowDownLeft} />
+        <ReportCard title="Salidas registradas" value={String(activity.dispatched)} detail="Formatos expedidos en el historial" icon={ArrowUpRight} />
       </div>
-      <div className="mt-5 rounded-2xl border bg-white p-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="font-semibold">Evolución de movimientos</h2>
-            <p className="mt-1 text-sm text-[#4a594d]">Entradas, salidas y mermas · últimos seis meses</p>
-          </div>
-          <CalendarDays className="size-5 text-[#87a28b]" />
-        </div>
-        <MovementBarChart chart={month.movementChart} />
-      </div>
-      <ActivityLogPanel entries={activityLog} onExport={() => action('Log de acciones exportado')} />
+      <ActivityLogPanel entries={activityLog} onExport={() => action('El registro de acciones de la demo está vacío.')} />
     </>
   )
 }

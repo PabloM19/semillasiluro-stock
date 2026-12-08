@@ -15,7 +15,6 @@ type ManualEntryWizardProps = {
 
 const CATEGORIES = iluroFamilies.map(family => family.name)
 const LOCATIONS = iluroLocations
-const SUPPLIERS = [ILURO_SUPPLIER]
 
 function normalize(value: string) {
   return value
@@ -85,10 +84,9 @@ export function ManualEntryWizard({ onComplete, products, initialQuery = '', cre
   const [isNew, setIsNew] = useState(false)
   const [suggestion, setSuggestion] = useState<Product | null>(null)
   const [newName, setNewName] = useState('')
-  const [category, setCategory] = useState(CATEGORIES[0] ?? 'Plantas de exterior')
-  const [location, setLocation] = useState(LOCATIONS[0] ?? 'Invernadero A')
+  const [category, setCategory] = useState(CATEGORIES[0] ?? 'Plantíos')
+  const [location, setLocation] = useState(LOCATIONS[0] ?? 'Plantíos y planta viva')
   const [quantity, setQuantity] = useState('12')
-  const [supplier, setSupplier] = useState(SUPPLIERS[0] ?? '')
   const [lot, setLot] = useState('')
   const [cost, setCost] = useState('')
   const [barcode, setBarcode] = useState('')
@@ -163,8 +161,8 @@ export function ManualEntryWizard({ onComplete, products, initialQuery = '', cre
     setSelected(null)
     setIsNew(true)
     setNewName(typed)
-    setCategory(CATEGORIES[0] ?? 'Plantas de exterior')
-    setLocation(LOCATIONS[0] ?? 'Invernadero A')
+    setCategory(CATEGORIES[0] ?? 'Plantíos')
+    setLocation(LOCATIONS[0] ?? 'Plantíos y planta viva')
     setError('')
     setStep(2)
   }
@@ -180,8 +178,8 @@ export function ManualEntryWizard({ onComplete, products, initialQuery = '', cre
     setIsNew(true)
     setNewName(query.trim())
     setSuggestion(null)
-    setCategory(CATEGORIES[0] ?? 'Plantas de exterior')
-    setLocation(LOCATIONS[0] ?? 'Invernadero A')
+    setCategory(CATEGORIES[0] ?? 'Plantíos')
+    setLocation(LOCATIONS[0] ?? 'Plantíos y planta viva')
     setError('')
     setStep(2)
   }
@@ -190,10 +188,6 @@ export function ManualEntryWizard({ onComplete, products, initialQuery = '', cre
     const qty = Number(quantity)
     if (!Number.isSafeInteger(qty) || qty <= 0) {
       setError('Indica una cantidad válida.')
-      return
-    }
-    if (!supplier) {
-      setError('Elige un proveedor.')
       return
     }
     if (isNew && !newName.trim()) {
@@ -217,16 +211,15 @@ export function ManualEntryWizard({ onComplete, products, initialQuery = '', cre
     setBarcode('')
     setPhytosanitaryPassport('')
     setError('')
-    setCategory(CATEGORIES[0] ?? 'Plantas de exterior')
-    setLocation(LOCATIONS[0] ?? 'Invernadero A')
-    setSupplier(SUPPLIERS[0] ?? '')
+    setCategory(CATEGORIES[0] ?? 'Plantíos')
+    setLocation(LOCATIONS[0] ?? 'Plantíos y planta viva')
   }
 
   const confirm = () => {
     const qty = Number(quantity)
     if (onComplete({
       productId: selected?.id, name: speciesName.trim(), category, location,
-      quantity: qty, supplier, lot: lot.trim(), cost: cost.trim(),
+      quantity: qty, supplier: ILURO_SUPPLIER, lot: lot.trim(), cost: cost.trim(),
       barcode: barcode.trim(), phytosanitaryPassport: phytosanitaryPassport.trim(),
     })) resetWizard()
   }
@@ -234,7 +227,7 @@ export function ManualEntryWizard({ onComplete, products, initialQuery = '', cre
   return (
     <section className="overflow-hidden rounded-2xl border border-[#e4e4ea] bg-white">
       <div className="border-b border-[#ececf1] bg-[#f2f5ee] px-5 py-5 sm:px-6">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#064b2e]">Sin documento</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#064b2e]">Entrada por lote</p>
         <h2 className="mt-1 text-lg font-semibold text-[#093d28]">Registrar entrada a mano</h2>
         <p className="mt-1 text-sm text-[#4a594d]">
           Elige un producto del catálogo o registra uno nuevo en tres pasos.
@@ -353,28 +346,7 @@ export function ManualEntryWizard({ onComplete, products, initialQuery = '', cre
                 ))}
               </select>
             </Field>
-            <Field label="Proveedor">
-              <select
-                value={supplier}
-                onChange={(e) => {
-                  const next = e.target.value
-                  setSupplier(next)
-                  const origin = selected?.procedencias.find((pr) => pr.supplier === next)
-                  if (origin) {
-                    setCost(origin.cost.replace(' €', ''))
-                    setLot(origin.lot)
-                    setBarcode(origin.barcode ?? '')
-                    setPhytosanitaryPassport(origin.phytosanitaryPassport ?? '')
-                  }
-                }}
-                className={inputClass}
-              >
-                {SUPPLIERS.map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Lote / albarán">
+            <Field label="Lote o referencia de entrada">
               <input value={lot} onChange={(e) => setLot(e.target.value)} placeholder="IL-DEMO-001" className={inputClass} />
             </Field>
             <Field label="Coste unitario (€)">
@@ -407,10 +379,10 @@ export function ManualEntryWizard({ onComplete, products, initialQuery = '', cre
                 </li>
               )}
               <li>
-                <b>Cantidad:</b> {quantity} uds. → {location}
+                <b>Cantidad:</b> {quantity} formatos → {location}
               </li>
               <li>
-                <b>Proveedor:</b> {supplier}
+                <b>Origen:</b> {ILURO_SUPPLIER}
               </li>
               <li>
                 <b>Lote:</b> {lot || 'Sin lote'}

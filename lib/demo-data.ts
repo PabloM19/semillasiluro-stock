@@ -1,8 +1,6 @@
 import catalogue from './iluro-catalogue.json'
 import { reservationAlerts, type ReservationAlert } from './reservation-expiry'
 
-export type LocationZone = 'Interior' | 'Exterior' | 'Cuarentena'
-
 export type Procedencia = {
   id: string
   supplier: string
@@ -39,7 +37,9 @@ export type Reservation = {
   client: string
   date: string
   expiresOn?: string
-  status: 'Activa' | 'Vencida' | 'Retirada'
+  orderId?: string
+  orderReference?: string
+  status: 'Activa' | 'Vencida' | 'Retirada' | 'Cancelada'
   notes: string
 }
 
@@ -54,10 +54,6 @@ export type Movement = {
   tone: 'in' | 'out' | 'neutral'
 }
 
-export type StatTone = 'up' | 'down' | 'neutral'
-
-export type StatDelta = { change: string; tone: StatTone }
-
 export type AppMetrics = {
   totals: {
     physical: number
@@ -68,56 +64,37 @@ export type AppMetrics = {
     low: number
     out: number
   }
-  deltas: {
-    physical: StatDelta
-    reserved: StatDelta
-    immobilized: StatDelta
-    available: StatDelta
-    references: StatDelta
-    low: StatDelta
-    out: StatDelta
-  }
-  month: {
-    entries: number
-    exitsAndMermas: number
-    entriesDeltaPct: number
-    exitsDeltaPct: number
-    mermasRecorded: number
-    mermasPending: number
-    movementChart: { label: string; value: number; entries: number; exits: number }[]
-  }
-  reservations: {
-    active: number
-    expiring: number
-    alerts: ReservationAlert[]
-    withdrawnMonth: number
-    activeDelta: StatDelta
-    expiringDelta: StatDelta
-    withdrawnDelta: StatDelta
-  }
-  locations: { name: string; description: string; items: number; units: number; zone: LocationZone }[]
-  tasks: { ocrLines: number; pendingMermas: number }
+  activity: { received: number; dispatched: number }
+  reservationAlerts: ReservationAlert[]
+  locations: { name: string; description: string; items: number; units: number }[]
 }
 
 export const iluroFamilies = catalogue.families
 export const ILURO_SUPPLIER = 'Semillas Iluro'
 
-const LOCATION_META: Record<string, { description: string; zone: LocationZone }> = {
-  'Invernadero': { description: 'Ubicación de prueba para plantíos y planta viva', zone: 'Interior' },
-  'Zona de planta': { description: 'Ubicación de prueba para planta ornamental y frutales', zone: 'Exterior' },
-  'Almacén principal': { description: 'Ubicación de prueba para semillas, bulbos y césped', zone: 'Interior' },
-  'Cuarentena fitosanitaria': { description: 'Ubicación de prueba para lotes inmovilizados', zone: 'Cuarentena' },
+const LOCATION_META: Record<string, string> = {
+  'Plantíos y planta viva': 'Bandejas y formatos vivos en preparación.',
+  'Planta ornamental y frutales': 'Macetas, cajas y bandejas de planta ornamental.',
+  'Semillas y formatos envasados': 'Sobres, cajas, bulbos y otros formatos envasados.',
+  'Stock en revisión': 'Lotes pendientes de revisión y separados del stock disponible.',
+}
+
+const previousLocations: Record<string, string> = {
+  'Invernadero': 'Plantíos y planta viva',
+  'Zona de planta': 'Planta ornamental y frutales',
+  'Almacén principal': 'Semillas y formatos envasados',
+  'Cuarentena fitosanitaria': 'Stock en revisión',
 }
 
 export const iluroLocations = Object.keys(LOCATION_META)
-export function locationZone(location: string): LocationZone {
-  return LOCATION_META[location]?.zone ?? 'Interior'
+export function warehouseLocation(location: string) {
+  return previousLocations[location] ?? location
 }
 
 function initialLocation(category: string) {
-  if (['Plantíos', 'Orquídeas', 'Colección Hidropónica'].includes(category)) return 'Invernadero'
-  if (['Plantas', 'Árboles frutales', 'Cactus y Suculentas', 'Bonsáis y Centros'].includes(category)) return 'Zona de planta'
-  return 'Almacén principal'
+  if (['Plantíos', 'Orquídeas', 'Colección Hidropónica'].includes(category)) return 'Plantíos y planta viva'
+  if (['Plantas', 'Árboles frutales', 'Cactus y Suculentas', 'Bonsáis y Centros'].includes(category)) return 'Planta ornamental y frutales'
+  return 'Semillas y formatos envasados'
 }
 
 export const products: Product[] = catalogue.products.map((item, index) => {
@@ -125,7 +102,7 @@ export const products: Product[] = catalogue.products.map((item, index) => {
   const immobilized = index === 12 ? 6 : 0
   return {
     ...item, internalCode: `IL-${item.id}`,
-    location: immobilized ? 'Cuarentena fitosanitaria' : initialLocation(item.category),
+    location: immobilized ? 'Stock en revisión' : initialLocation(item.category),
     procedencias: [{
       id: `l-${item.id}`, supplier: ILURO_SUPPLIER, cost: '', margin: '',
       physical: opening, reserved: index === 0 ? 6 : index === 3 ? 3 : 0, immobilized,
@@ -137,8 +114,8 @@ export const products: Product[] = catalogue.products.map((item, index) => {
 export const CATALOG_PRODUCT_NAMES = products.map(product => product.name)
 
 export const reservations: Reservation[] = [
-  { id: 'r-il-1', productId: products[0].id, product: products[0].name, quantity: 6, client: 'Cliente de prueba 01', date: 'Vence 12 dic', expiresOn: '2026-12-12', status: 'Activa', notes: 'Ejemplo de reserva de formatos de plantío' },
-  { id: 'r-il-2', productId: products[3].id, product: products[3].name, quantity: 3, client: 'Cliente de prueba 02', date: 'Vence 15 dic', expiresOn: '2026-12-15', status: 'Activa', notes: 'Recogida de demostración' },
+  { id: 'r-il-1', productId: products[0].id, product: products[0].name, quantity: 6, client: 'Centro de jardinería de prueba 01', orderReference: 'B2B-DEMO-01', date: 'Vence 12 dic', expiresOn: '2026-12-12', status: 'Activa', notes: 'Ejemplo de reserva de formatos de plantío' },
+  { id: 'r-il-2', productId: products[3].id, product: products[3].name, quantity: 3, client: 'Centro de jardinería de prueba 02', orderReference: 'B2B-DEMO-02', date: 'Vence 15 dic', expiresOn: '2026-12-15', status: 'Activa', notes: 'Recogida de demostración' },
 ]
 
 export const movements: Movement[] = [
@@ -176,15 +153,6 @@ export function productStatus(p: Product) {
   return 'En stock'
 }
 
-function formatDelta(current: number, previous: number): StatDelta {
-  const diff = current - previous
-  const sign = diff > 0 ? '+' : ''
-  return {
-    change: `${sign}${diff}`,
-    tone: diff > 0 ? 'up' : diff < 0 ? 'down' : 'neutral',
-  }
-}
-
 export function computeAppMetrics(stock = products, history = movements, commitments = reservations): AppMetrics {
   let physical = 0
   let reserved = 0
@@ -206,24 +174,8 @@ export function computeAppMetrics(stock = products, history = movements, commitm
 
   const references = stock.length
 
-  const entriesMonth = history.filter(m => m.type === 'Entrada').reduce((n,m)=>n+m.quantity,0)
-  const exitsAndMermas = history.filter(m => ['Salida', 'Merma', 'Rotura'].includes(m.type)).reduce((n,m)=>n+Math.abs(m.quantity),0)
-  const netStock = entriesMonth - exitsAndMermas
-
-  const prevPhysical = physical - netStock
-  const prevReserved = reserved - 11
-  const prevImmobilized = immobilized - 24
-  const prevAvailable = available - (netStock - 11 - 24)
-  const prevReferences = references - 2
-  const prevLow = low - 1
-  const prevOut = out
-
-  const activeReservations = commitments.filter((r) => r.status === 'Activa')
-  const alerts = reservationAlerts(activeReservations)
-  const withdrawnMonth = commitments.filter((r) => r.status === 'Retirada').length
-
-  const mermasRecorded = history.filter((m) => m.type === 'Merma' || m.type === 'Rotura').reduce((s, m) => s + Math.abs(m.quantity), 0)
-  const mermasPending = 0
+  const received = history.filter(move => move.type === 'Entrada').reduce((total, move) => total + move.quantity, 0)
+  const dispatched = history.filter(move => move.type === 'Salida').reduce((total, move) => total + Math.abs(move.quantity), 0)
 
   const locationStats = new Map<string, { items: number; units: number }>()
   stock.forEach(product => {
@@ -240,49 +192,15 @@ export function computeAppMetrics(stock = products, history = movements, commitm
 
   const locations = [...locationStats.entries()].map(([name, stats]) => ({
     name,
-    description: LOCATION_META[name]?.description ?? 'Ubicación operativa',
+    description: LOCATION_META[name] ?? 'Ubicación de almacén.',
     items: stats.items,
     units: stats.units,
-    zone: LOCATION_META[name]?.zone ?? 'Interior',
   }))
 
   return {
     totals: { physical, reserved, immobilized, available, references, low, out },
-    deltas: {
-      physical: formatDelta(physical, prevPhysical),
-      reserved: formatDelta(reserved, prevReserved),
-      immobilized: formatDelta(immobilized, prevImmobilized),
-      available: formatDelta(available, prevAvailable),
-      references: formatDelta(references, prevReferences),
-      low: formatDelta(low, prevLow),
-      out: formatDelta(out, prevOut),
-    },
-    month: {
-      entries: entriesMonth,
-      exitsAndMermas,
-      entriesDeltaPct: 18,
-      exitsDeltaPct: 4,
-      mermasRecorded,
-      mermasPending,
-      movementChart: [
-        { label: 'oct', value: 124, entries: 82, exits: 42 },
-        { label: 'nov', value: 158, entries: 96, exits: 62 },
-        { label: 'dic', value: 141, entries: 88, exits: 53 },
-        { label: 'ene', value: 172, entries: 108, exits: 64 },
-        { label: 'feb', value: 198, entries: 118, exits: 80 },
-        { label: 'mar', value: 224, entries: 134, exits: 90 },
-      ],
-    },
-    reservations: {
-      active: activeReservations.length,
-      expiring: alerts.length,
-      alerts,
-      withdrawnMonth,
-      activeDelta: formatDelta(activeReservations.length, activeReservations.length - 2),
-      expiringDelta: formatDelta(alerts.length, alerts.length),
-      withdrawnDelta: formatDelta(withdrawnMonth, withdrawnMonth - 2),
-    },
+    activity: { received, dispatched },
+    reservationAlerts: reservationAlerts(commitments),
     locations,
-    tasks: { ocrLines: 0, pendingMermas: mermasPending },
   }
 }

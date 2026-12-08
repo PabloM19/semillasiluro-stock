@@ -30,7 +30,7 @@ export type HelpConcept = {
 export const helpIntro = {
   title: 'Centro de ayuda de Semillas Iluro',
   description:
-    'Este panel centraliza el stock del garden center: existencias por producto y procedencia, reservas de clientes, movimientos con trazabilidad y recepción de albaranes.',
+    'El almacén de Semillas Iluro organiza referencias, formatos y lotes para preparar pedidos de centros de jardinería y clientes profesionales.',
 }
 
 export const helpConcepts: HelpConcept[] = [
@@ -56,7 +56,7 @@ export const helpConcepts: HelpConcept[] = [
   },
   {
     term: 'Código Semillas Iluro',
-    definition: 'Identificador interno del producto en catálogo. Es la referencia común entre existencias, TPV y recepción.',
+    definition: 'Identificador interno del producto en catálogo. Es la referencia común entre existencias, pedidos y entradas.',
   },
 ]
 
@@ -65,14 +65,14 @@ export const helpTopics: HelpTopic[] = [
     id: 'resumen',
     section: 'Resumen',
     title: 'Resumen de stock',
-    summary: 'Referencias bajo mínimos, reservas con vencimiento y movimientos recientes.',
+    summary: 'Referencias bajo mínimos, pedidos por preparar y movimientos recientes.',
     paragraphs: [
       'Bajo mínimos muestra las referencias agotadas y con poco stock, ordenadas por disponibilidad.',
-      'Reservas por atender muestra las vencidas y las que vencen en los próximos siete días.',
-      'Selecciona cualquier fila para abrir su ficha de existencias, su reserva o su movimiento.',
+      'Pedidos por preparar muestra compromisos vencidos o con fecha límite en los próximos siete días.',
+      'Selecciona cualquier fila para abrir su ficha de existencias, su pedido o su movimiento.',
     ],
     tips: [
-      'Empieza por las referencias agotadas o las reservas más antiguas.',
+      'Empieza por las referencias agotadas o los pedidos fuera de plazo.',
       'Usa los enlaces de cada bloque para abrir el listado completo.',
     ],
   },
@@ -83,7 +83,7 @@ export const helpTopics: HelpTopic[] = [
     summary: 'Consulta productos, filtra por estado y despliega lotes por proveedor.',
     paragraphs: [
       'Existencias separa la ficha de producto de sus procedencias. Un mismo artículo puede tener varios lotes con costes y márgenes distintos.',
-      'Puedes buscar por nombre, código Semillas Iluro, código de barras, pasaporte o proveedor, y filtrar por estado de stock y por zona (Interior, Exterior, Cuarentena).',
+      'Puedes buscar por nombre, código Semillas Iluro, código de barras, pasaporte o proveedor, y filtrar por estado de stock y por zona de almacén.',
       'Al desplegar lotes ves proveedor, referencia, código de barras, pasaporte fitosanitario, coste, margen y desglose de unidades por procedencia.',
       'La selección múltiple permite exportar un subconjunto del catálogo.',
     ],
@@ -96,11 +96,11 @@ export const helpTopics: HelpTopic[] = [
     id: 'movimientos',
     section: 'Movimientos',
     title: 'Movimientos y trazabilidad',
-    summary: 'Histórico de entradas, salidas, reservas, mermas y ajustes con usuario y motivo.',
+    summary: 'Histórico de entradas, expediciones, compromisos y ajustes con usuario y motivo.',
     paragraphs: [
       'Cada cambio de stock queda registrado con producto, cantidad, tipo, motivo, usuario y fecha.',
       'Los filtros por tipo (Entrada, Salida, Reserva, Merma, etc.) ayudan a auditar un flujo concreto.',
-      'Las entradas suelen vincularse a albaranes de proveedor; las salidas pueden venir de TPV, pedidos o retiradas de reserva.',
+      'Las expediciones de clientes profesionales se registran desde Pedidos B2B. Los ajustes sueltos se registran desde Movimientos.',
       'El inmovilizado aparece como movimiento neutral cuando el stock pasa a cuarentena u otro bloqueo.',
     ],
     tips: [
@@ -111,27 +111,27 @@ export const helpTopics: HelpTopic[] = [
   {
     id: 'reservas',
     section: 'Reservas',
-    title: 'Reservas de clientes',
+    title: 'Pedidos de clientes profesionales',
     summary: 'Compromisos de venta que reducen disponibilidad sin retirar el stock físico.',
     paragraphs: [
       'Una reserva resta unidades disponibles pero mantiene el stock físico hasta que el cliente recoge o se cancela.',
-      'Las reservas activas muestran cliente, cantidad, fecha de vencimiento y notas operativas.',
+      'Cada pedido reúne el cliente, la referencia comercial, los formatos y una fecha límite de preparación.',
       'Puedes crear una reserva nueva eligiendo producto, cantidad, cliente y fecha de vencimiento; no se puede reservar más de lo disponible.',
-      'Las vencidas requieren seguimiento comercial; las retiradas confirman que el material ya salió del garden.',
+      'La expedición descuenta el físico y el compromiso. La cancelación libera el compromiso sin retirar mercancía.',
       'Los indicadores superiores resumen activas, por vencer y retiradas en el mes.',
     ],
     tips: [
-      'Revisa las reservas por vencer desde el resumen para evitar bloquear stock innecesariamente.',
+      'Revisa los pedidos pendientes desde el Resumen antes de preparar la expedición.',
       'En esta fase demo no se gestionan cobros; en producción se conectará con el flujo comercial de Semillas Iluro.',
     ],
   },
   {
     id: 'recepcion',
     section: 'Recepción',
-    title: 'Recepción de documentos',
+    title: 'Entradas por referencia y lote',
     summary: 'Registra entradas leyendo factura, albarán, pedido o ticket en PDF, foto o cámara.',
     paragraphs: [
-      'Recepción es un asistente de tres pasos: tipo de documento, cómo lo lees (cámara, archivo o ejemplo) y revisión de líneas.',
+      'Registra una entrada manual por referencia, lote y ubicación. Si ya tienes un albarán de entrada, puedes importar sus líneas como ayuda.',
       'Los PDF oficiales son solo una vía de prueba, aparte de la captura real. Si una línea no está en catálogo, puedes crear la ficha a mano.',
       'Tras confirmar, las unidades se suman al stock.',
     ],
@@ -146,8 +146,8 @@ export const helpTopics: HelpTopic[] = [
     title: 'Ubicaciones físicas',
     summary: 'Dónde está el stock: invernaderos, almacén y cuarentena fitosanitaria.',
     paragraphs: [
-      'Las ubicaciones organizan el stock por espacio físico del garden center.',
-      'Cada tarjeta indica zona (Interior, Exterior o Cuarentena), cuántas referencias hay y el total de unidades.',
+      'Las zonas organizan el stock por tipo de formato y preparación.',
+      'Cada zona muestra sus referencias y formatos. Selecciónala para filtrar Existencias.',
       'La cuarentena fitosanitaria concentra stock inmovilizado pendiente de revisión.',
     ],
     tips: [
@@ -176,7 +176,7 @@ export const helpTopics: HelpTopic[] = [
     title: 'Gestión de usuarios',
     summary: 'Alta, edición y desactivación de cuentas del panel (solo administrador).',
     paragraphs: [
-      'Desde Usuarios el administrador crea cuentas operativas: almacén, ventas, planta exterior o recepción.',
+      'Desde Usuarios el administrador crea cuentas operativas: almacén, comercial B2B, preparación o entradas.',
       'Cada ficha incluye rol, departamento, permisos y estado activo o inactivo.',
       'Puedes desactivar una cuenta sin borrarla o eliminarla definitivamente si ya no se usa.',
     ],
@@ -189,9 +189,9 @@ export const helpTopics: HelpTopic[] = [
     id: 'configuracion',
     section: 'Configuración',
     title: 'Configuración',
-    summary: 'Preferencias del panel, usuarios y parámetros operativos del garden.',
+    summary: 'Preferencias del panel, usuarios y parámetros del almacén.',
     paragraphs: [
-      'Configuración concentrará ajustes de cuenta, permisos, alertas de stock y integraciones con TPV o ERP.',
+      'Configuración concentrará ajustes de cuenta, permisos, alertas de stock y parámetros de integración.',
       'En esta demo los cambios muestran avisos simulados; en producción se guardarán en el entorno de Semillas Iluro.',
     ],
     tips: ['Consulta esta sección cuando conectemos el panel con datos reales de tienda y almacén.'],
@@ -248,11 +248,11 @@ export const tutorialSteps: TutorialStep[] = [
   {
     id: 'resumen',
     section: 'Resumen',
-    title: 'Resumen del garden',
+    title: 'Resumen del almacén',
     description: 'Aquí arranca el día a día: disponibilidad global, tareas urgentes y últimos movimientos.',
     bullets: [
       'Disponibilidad real = físico − reservado − inmovilizado',
-      'Las tareas enlazan con recepciones OCR, reservas por vencer o mermas pendientes',
+      'Abre referencias bajo mínimos, pedidos pendientes o movimientos recientes',
       'La actividad reciente evita entrar en históricos largos para un vistazo rápido',
     ],
   },
@@ -264,7 +264,7 @@ export const tutorialSteps: TutorialStep[] = [
     bullets: [
       'Alterna entre vista tarjetas y lista según el tipo de revisión',
       'Despliega lotes para ver proveedor, código de barras y pasaporte',
-      'Filtra por estado de stock o por zona (interior, exterior, cuarentena)',
+      'Filtra por estado de stock o por zona de almacén',
     ],
   },
   {
@@ -273,7 +273,7 @@ export const tutorialSteps: TutorialStep[] = [
     title: 'Trazabilidad completa',
     description: 'Todo cambio de stock queda registrado con motivo y usuario responsable.',
     bullets: [
-      'Entradas, salidas, reservas, mermas y ajustes en un solo histórico',
+      'Entradas, expediciones, compromisos y ajustes en un solo histórico',
       'Filtra por tipo de movimiento para auditorías puntuales',
       'Exporta cuando necesites conciliar con otros sistemas',
     ],
@@ -281,21 +281,21 @@ export const tutorialSteps: TutorialStep[] = [
   {
     id: 'reservas',
     section: 'Reservas',
-    title: 'Compromisos con clientes',
-    description: 'Las reservas bloquean disponibilidad hasta recogida o cancelación.',
+    title: 'Preparación de pedidos B2B',
+    description: 'Los pedidos comprometen formatos hasta la expedición o la cancelación.',
     bullets: [
-      'Crea una reserva nueva con producto, cantidad, cliente y vencimiento',
-      'Prioriza las reservas por vencer para liberar stock',
-      'Las retiradas confirman material ya entregado',
+      'Crea un pedido con referencia, cliente profesional, fecha límite y líneas',
+      'Prioriza los pedidos que están cerca de su fecha límite',
+      'Confirma la expedición cuando el pedido salga del almacén',
     ],
   },
   {
     id: 'recepcion',
     section: 'Recepción',
     title: 'Entrada de mercancía',
-    description: 'Digitaliza facturas, albaranes, pedidos o tickets para cargar stock más rápido.',
+    description: 'Registra una entrada por referencia y lote, o importa las líneas de un albarán.',
     bullets: [
-      'Elige el tipo de documento (albarán, factura, pedido, ticket…)',
+      'Empieza con una entrada manual o abre la importación de albarán',
       'Decide si usas cámara, un archivo o un PDF de ejemplo',
       'Revisa las líneas y crea ficha si el producto no está en catálogo',
     ],
@@ -304,9 +304,9 @@ export const tutorialSteps: TutorialStep[] = [
     id: 'ubicaciones',
     section: 'Ubicaciones',
     title: 'Dónde está cada cosa',
-    description: 'Organiza el stock por invernadero, almacén o cuarentena fitosanitaria.',
+    description: 'Organiza el stock por zonas de preparación y revisión.',
     bullets: [
-      'Consulta referencias y unidades por zona',
+      'Consulta las referencias y formatos por zona',
       'La cuarentena concentra stock inmovilizado',
       'Facilita recuentos parciales por espacio',
     ],
@@ -317,7 +317,7 @@ export const tutorialSteps: TutorialStep[] = [
     title: 'Métricas y auditoría',
     description: 'Analiza el mes y revisa el log de acciones del equipo.',
     bullets: [
-      'Gráfico semanal de entradas, salidas y reservas',
+      'Consulta entradas y salidas registradas en el historial disponible',
       'Log filtrable por usuario, módulo y fecha',
       'Complementa el detalle de Movimientos',
     ],

@@ -30,7 +30,10 @@ export function StockMovementForm({ products, onSave, onClose }: Props) {
           {products.map(item => <option key={item.id} value={item.id}>{item.reference || item.internalCode} · {item.name}</option>)}
         </select></label>
         <label>Tipo<select aria-label="Tipo" value={kind} onChange={(event) => setKind(event.target.value as StockMovementKind)}>
-          {(['Salida','Merma','Inmovilizado','Liberación'] as const).map(item => <option key={item}>{item}</option>)}
+          <option value="Salida">Salida sin pedido</option>
+          <option value="Merma">Baja por incidencia</option>
+          <option value="Inmovilizado">Bloquear lote para revisión</option>
+          <option value="Liberación">Liberar stock en revisión</option>
         </select></label>
         <label>Cantidad<input aria-label="Cantidad" name="quantity" type="number" min="1" max={limit} step="1" required />
           {limit !== undefined && <small>{limit} formatos {kind === 'Liberación' ? 'inmovilizados' : 'disponibles'}</small>}

@@ -11,9 +11,9 @@ const sections = [
   ['Resumen', LayoutDashboard],
   ['Existencias', Package],
   ['Movimientos', TrendingUp],
-  ['Reservas', Bookmark],
-  ['Recepción', ScanLine],
-  ['Ubicaciones', MapPin],
+  ['Reservas', Bookmark, 'Pedidos B2B'],
+  ['Recepción', ScanLine, 'Entradas de stock'],
+  ['Ubicaciones', MapPin, 'Zonas de almacén'],
   ['Informes', FileText],
 ] as const
 
@@ -25,11 +25,11 @@ type StockNavigationProps = {
 }
 
 function StockNavigation({ active, isAdmin, onNavigate, onHelp, collapsed = false }: StockNavigationProps & { collapsed?: boolean }) {
-  function sectionButton(label: string, Icon: typeof LayoutDashboard) {
+  function sectionButton(label: string, Icon: typeof LayoutDashboard, display = label) {
     return (
-      <button key={label} type="button" aria-label={label} title={collapsed ? label : undefined}
+      <button key={label} type="button" aria-label={display} title={collapsed ? display : undefined}
         aria-current={active === label ? 'page' : undefined} data-tour-nav={label} onClick={() => onNavigate(label)}>
-        <Icon size={18} aria-hidden /> <span>{label}</span>
+        <Icon size={18} aria-hidden /> <span>{display}</span>
       </button>
     )
   }
@@ -37,7 +37,7 @@ function StockNavigation({ active, isAdmin, onNavigate, onHelp, collapsed = fals
   return (
     <nav className="stock-sidebar-nav" aria-label="Secciones de stock">
       <div className="stock-sidebar-links">
-        {sections.map(([label, Icon]) => sectionButton(label, Icon))}
+        {sections.map(([label, Icon, display]) => sectionButton(label, Icon, display))}
       </div>
       <div className="stock-sidebar-links stock-sidebar-secondary">
         {isAdmin && sectionButton('Usuarios', Users)}

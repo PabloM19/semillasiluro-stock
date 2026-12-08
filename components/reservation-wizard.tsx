@@ -1,208 +1,106 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import { Bookmark, Search, X } from 'lucide-react'
-import { stockTotals, type Product, type Reservation } from '@/lib/demo-data'
-import { getProductImage } from '@/lib/media'
+import { useState } from 'react'
+import { Plus, X } from 'lucide-react'
+import { stockTotals, type Product } from '@/lib/demo-data'
 import { localDateISO } from '@/lib/reservation-expiry'
+import { normalizeStockText, type OrderDraft } from '@/lib/stock-workspace'
 
-type ReservationWizardProps = {
-  open: boolean
+type Props = {
   onClose: () => void
   products: Product[]
-  onCreate: (reservation: Reservation) => boolean
+  onCreate: (draft: OrderDraft) => boolean
 }
 
-const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
-
-function defaultDate() {
-  const d = new Date()
-  d.setDate(d.getDate() + 7)
-  return localDateISO(d)
-}
-
-function formatVence(iso: string) {
-  const d = new Date(`${iso}T00:00:00`)
-  if (Number.isNaN(d.getTime())) return 'Vence —'
-  return `Vence ${d.getDate()} ${MONTHS[d.getMonth()]}`
-}
-
-export function ReservationWizard({ open, onClose, onCreate, products }: ReservationWizardProps) {
+export function ReservationWizard({ onClose, onCreate, products }: Props) {
+  const [lines, setLines] = useState<OrderDraft['lines']>([])
   const [query, setQuery] = useState('')
-  const [selected, setSelected] = useState<Product | null>(null)
-  const [quantity, setQuantity] = useState('4')
-  const [client, setClient] = useState('')
-  const [expires, setExpires] = useState(defaultDate)
-  const [notes, setNotes] = useState('')
+  const [productId, setProductId] = useState('')
+  const [quantity, setQuantity] = useState('1')
   const [error, setError] = useState('')
+  const [defaultDate] = useState(() => {
+    const date = new Date()
+    date.setDate(date.getDate() + 7)
+    return localDateISO(date)
+  })
+  const options = products.filter(product =>
+    normalizeStockText([product.name, product.reference, product.internalCode].join(' ')).includes(normalizeStockText(query)),
+  )
+  const selected = products.find(product => product.id === productId)
+  const staged = lines.find(line => line.productId === productId)?.quantity ?? 0
+  const available = selected ? stockTotals(selected).available - staged : 0
 
-  const matches = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    const list = q
-      ? products.filter((p) => `${p.name} ${p.internalCode} ${p.reference ?? ''}`.toLowerCase().includes(q))
-      : products
-    return list.slice(0, 6)
-  }, [query, products])
+  function addLine() {
+    const amount = Number(quantity)
+    if (!selected || !Number.isSafeInteger(amount) || amount < 1 || amount > available) {
+      setError('Selecciona una referencia y una cantidad disponible.')
+      return
+    }
 
-  const available = selected ? stockTotals(selected).available : 0
-
-  const reset = () => {
+    setLines(current => staged
+      ? current.map(line => line.productId === productId ? { ...line, quantity: line.quantity + amount } : line)
+      : [...current, { productId, quantity: amount }])
+    setProductId('')
     setQuery('')
-    setSelected(null)
-    setQuantity('4')
-    setClient('')
-    setExpires(defaultDate())
-    setNotes('')
+    setQuantity('1')
     setError('')
   }
 
-  const close = () => {
-    reset()
-    onClose()
-  }
-
-  const confirm = () => {
-    if (!selected) {
-      setError('Elige un producto del catálogo.')
-      return
-    }
-    const qty = Number(quantity)
-    if (!Number.isSafeInteger(qty) || qty <= 0) {
-      setError('Indica una cantidad válida.')
-      return
-    }
-    if (qty > available) {
-      setError(`Solo hay ${available} uds. disponibles de «${selected.name}».`)
-      return
-    }
-    if (!client.trim()) {
-      setError('Pon el nombre del cliente.')
-      return
-    }
-
-    if (!expires) {
-      setError('Indica la fecha de vencimiento.')
-      return
-    }
-
-    if (!onCreate({
-      id: `r-${Date.now()}`,
-      productId: selected.id,
-      product: selected.name,
-      quantity: qty,
-      client: client.trim(),
-      date: formatVence(expires),
-      expiresOn: expires,
-      status: 'Activa',
-      notes: notes.trim() || 'Reserva creada desde el panel (demo)',
-    })) return
-    reset()
-    onClose()
-  }
-
-  if (!open) return null
-
   return (
-    <div className="fixed inset-0 z-[190] flex items-end justify-center p-4 sm:items-center">
-      <button type="button" className="absolute inset-0 bg-black/40" aria-label="Cerrar" onClick={close} />
-      <div className="relative w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-start justify-between border-b border-[#e6eedb] px-5 py-4">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#4a594d]">Compromiso</p>
-            <h2 className="mt-1 text-lg font-semibold text-[#093d28]">Nueva reserva</h2>
-          </div>
-          <button type="button" onClick={close} aria-label="Cerrar" className="rounded-lg p-1.5 text-[#4a594d] hover:bg-[#f0f3e7]">
-            <X className="size-4" />
-          </button>
-        </div>
-
-        <div className="ep-scroll max-h-[75vh] overflow-y-auto px-5 py-5">
-          <label className="text-sm font-medium">Producto</label>
-          <div className="relative mt-2">
-            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#6d826f]" />
-            <input
-              value={selected?.name ?? query}
-              onChange={(e) => {
-                setSelected(null)
-                setQuery(e.target.value)
-                setError('')
-              }}
-              placeholder="Busca por nombre o código…"
-              className="h-11 w-full rounded-xl border border-[#cdd7c8] bg-white pl-10 pr-3 text-sm outline-none focus:border-[#8bb795]"
-            />
-          </div>
-
-          {!selected && (
-            <div className="mt-3 grid gap-2">
-              {matches.map((p) => {
-                const avail = stockTotals(p).available
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => {
-                      setSelected(p)
-                      setQuery(p.name)
-                      setError('')
-                    }}
-                    className="flex items-center gap-3 rounded-xl border border-[#e6eedb] px-3 py-2.5 text-left hover:border-[#b8d7bd]"
-                  >
-                    <img src={getProductImage(p.id)} alt="" className="size-10 rounded-lg object-cover" />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium">{p.name}</span>
-                      <span className="block text-xs text-[#4a594d]">{[p.reference || p.internalCode, p.format].filter(Boolean).join(' · ')}</span>
-                    </span>
-                    <span className="text-xs font-medium text-[#07653c]">{avail} disp.</span>
-                  </button>
-                )
-              })}
-            </div>
-          )}
-
-          {selected && (
-            <p className="mt-2 text-xs text-[#4a594d]">
-              {selected.reference || selected.internalCode} · {available} formatos disponibles
-            </p>
-          )}
-
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <label className="block text-sm">
-              <span className="font-medium">Cantidad de formatos</span>
-              <input type="number" min={1} value={quantity} onChange={(e) => setQuantity(e.target.value)} className={inputClass} />
-            </label>
-            <label className="block text-sm">
-              <span className="font-medium">Vence</span>
-              <input type="date" value={expires} onChange={(e) => setExpires(e.target.value)} className={inputClass} />
-            </label>
-            <label className="block text-sm sm:col-span-2">
-              <span className="font-medium">Cliente</span>
-              <input value={client} onChange={(e) => setClient(e.target.value)} placeholder="Cliente de prueba" className={inputClass} />
-            </label>
-            <label className="block text-sm sm:col-span-2">
-              <span className="font-medium">Notas</span>
-              <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Recogida en tienda" className={inputClass} />
-            </label>
-          </div>
-
-          {error ? <p className="mt-4 rounded-xl bg-[#fde3e0] px-3 py-2 text-sm text-[#c55f58]">{error}</p> : null}
-        </div>
-
-        <div className="flex justify-end gap-2 border-t border-[#e6eedb] px-5 py-4">
-          <button type="button" onClick={close} className="rounded-xl border px-4 py-2.5 text-sm font-medium text-[#4a594d] hover:bg-[#f0f3e7]">
-            Cancelar
-          </button>
-          <button
-            type="button"
-            onClick={confirm}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#07653c] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#064b2e]"
-          >
-            <Bookmark className="size-4" />
-            Crear reserva
-          </button>
-        </div>
+    <form className="stock-movement-form" aria-labelledby="stock-order-title" onSubmit={(event) => {
+      event.preventDefault()
+      const fields = new FormData(event.currentTarget)
+      if (!lines.length || productId) {
+        setError(productId ? 'Añade la referencia seleccionada al pedido.' : 'Añade al menos una referencia al pedido.')
+        return
+      }
+      const expiresOn = String(fields.get('deadline'))
+      const date = new Date(`${expiresOn}T00:00:00`)
+      const label = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' }).format(date)
+      if (onCreate({
+        reference: String(fields.get('reference')), client: String(fields.get('client')),
+        expiresOn, date: `Vence ${label}`, notes: String(fields.get('notes')), lines,
+      })) onClose()
+    }}>
+      <h2 id="stock-order-title">Nuevo pedido B2B</h2>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label>Referencia del pedido<input name="reference" placeholder="Ej. PED-1042" required maxLength={70} /></label>
+        <label>Centro de jardinería o cliente profesional<input name="client" required maxLength={120} /></label>
+        <label>Fecha límite de preparación<input name="deadline" type="date" defaultValue={defaultDate} required /></label>
+        <label>Notas de expedición<input name="notes" placeholder="Ruta, transportista o recogida profesional" maxLength={160} /></label>
       </div>
-    </div>
+      <fieldset className="grid gap-3 border-t border-[#cdd7c8] pt-3">
+        <legend className="px-1 text-sm font-bold text-[#064b2e]">Referencias del pedido</legend>
+        <div className="grid items-start gap-3 sm:grid-cols-2">
+          <label>Buscar en el catálogo<input type="search" value={query} onChange={(event) => { setQuery(event.target.value); setProductId('') }} placeholder="Nombre o referencia" /></label>
+          <label>Producto y formato<select value={productId} onChange={event => setProductId(event.target.value)}>
+            <option value="">{options.length ? 'Selecciona un formato' : 'Sin coincidencias'}</option>
+            {options.map(product => <option key={product.id} value={product.id}>
+              {[product.reference || product.internalCode, product.name, product.format].filter(Boolean).join(' · ')}
+            </option>)}
+          </select></label>
+        </div>
+        <div className="flex flex-wrap items-end gap-3">
+          <label>Cantidad de formatos<input type="number" inputMode="numeric" min={1} value={quantity} onChange={event => setQuantity(event.target.value)} /></label>
+          <button type="button" className="stock-secondary inline-flex items-center gap-2" onClick={addLine}><Plus size={16} aria-hidden /> Añadir línea</button>
+          {selected && <p className="text-sm text-[#4a594d]">{available} formatos disponibles</p>}
+        </div>
+        {lines.length > 0 && <ul className="divide-y divide-[#cdd7c8] rounded-lg border border-[#cdd7c8] bg-white px-3">
+          {lines.map(line => {
+            const product = products.find(item => item.id === line.productId)
+            return <li key={line.productId} className="flex items-center justify-between gap-3 py-1 text-sm">
+              <span>{product?.reference || product?.internalCode} · {product?.name} · <strong>{line.quantity}</strong></span>
+              <button type="button" className="grid size-11 shrink-0 place-items-center rounded-lg hover:bg-[#e8f1e4]" aria-label={`Quitar ${product?.name || 'línea'}`}
+                onClick={() => setLines(current => current.filter(item => item.productId !== line.productId))}><X size={17} aria-hidden /></button>
+            </li>
+          })}
+        </ul>}
+      </fieldset>
+      {error && <p role="alert" className="text-sm font-semibold text-[#8d392f]">{error}</p>}
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" className="stock-primary">Reservar pedido</button>
+        <button type="button" className="stock-secondary" onClick={onClose}>Cerrar</button>
+      </div>
+    </form>
   )
 }
-
-const inputClass = 'mt-2 h-10 w-full rounded-xl border border-[#cdd7c8] bg-white px-3 text-sm outline-none focus:border-[#8bb795]'

@@ -14,9 +14,9 @@ export const DEMO_NOTIFICATIONS: AppNotification[] = [
   { id: 'n-il-1', level: 'warning', title: 'Revisa las referencias agotadas',
     detail: 'Consulta las existencias y filtra por estado.', time: 'Demostración',
     section: 'Existencias', unread: true },
-  { id: 'n-il-2', level: 'info', title: 'Recepción de mercancía',
-    detail: 'Puedes ensayar la entrada con el albarán ficticio de Iluro.', time: 'Demostración',
-    section: 'Recepción', unread: true },
+  { id: 'n-il-2', level: 'info', title: 'Revisa los pedidos pendientes',
+    detail: 'Consulta fechas límite y formatos comprometidos.', time: 'Demostración',
+    section: 'Reservas', unread: true },
 ]
 
 export const LEVEL_META: Record<

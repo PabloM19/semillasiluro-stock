@@ -1,6 +1,6 @@
 # Stock interno · Semillas Iluro
 
-Adaptación independiente de la maqueta Baby Plant en Next.js y React. La web y el portal de compras de Iluro aportan la marca, el estilo y una selección del catálogo. La aplicación conserva los módulos de Baby Plant para inventario, recepción, movimientos, reservas, ubicaciones, informes y ajustes.
+Adaptación independiente de la maqueta Baby Plant en Next.js y React. La web y el portal de compras de Iluro aportan la marca, el estilo y una selección del catálogo. La aplicación conserva los módulos de Baby Plant para existencias, entradas por lote, movimientos, pedidos profesionales, zonas de almacén e informes.
 
 ## Vista previa
 
@@ -15,12 +15,13 @@ El panel abre en Resumen. El menú lateral se puede contraer en escritorio y abr
 
 La guía reutilizable está en [Guía de estilo de Semillas Iluro](docs/GUIA-ESTILO-SEMILLAS-ILURO.md).
 
-## Datos y operativa
+## Operativa de la maqueta
 
-- Los nombres, las familias y las referencias proceden del catálogo del rediseño. El stock inicial, los lotes, las ubicaciones operativas y las reservas de partida son de demostración.
-- Las entradas, las reservas y los movimientos modifican los lotes y el disponible. Un albarán de prueba permite ensayar la recepción. Los documentos se procesan en el navegador. El ejemplo usa un formato ficticio y el reconocimiento de albaranes reales requerirá validación con documentos autorizados.
-- El acceso y los perfiles sirven para probar la interfaz. Operar con datos reales requerirá autenticación, almacenamiento compartido y conexión con los sistemas de la empresa. Algunos apartados heredados, como los informes históricos y la gestión de usuarios, conservan su carácter de maqueta.
-- El proyecto se entrega separado y sin los documentos comerciales ni el historial Git de Baby Plant.
+- **Catálogo.** Las familias, referencias, productos y formatos vienen del catálogo del rediseño. Las ubicaciones por tipo de formato son ejemplos operativos. Las existencias, los lotes y los pedidos iniciales son de demostración.
+- **Pedidos B2B.** Un pedido admite varias referencias. Al reservarlo baja la disponibilidad. Al expedirlo bajan el stock físico y el reservado. Al cancelarlo se libera el reservado. Cada operación queda en Movimientos.
+- **Entradas de stock.** Registra el alta manual por referencia, lote y ubicación. Puedes importar desde un albarán como paso opcional. El archivo de prueba usa un formato ficticio.
+- **Alcance.** El acceso y los perfiles sirven para probar la interfaz. El stock se guarda en el navegador. La conexión con el portal de compras, los datos compartidos y la operativa real requerirán integración.
+- El punto de retorno anterior al cambio de operativa es el commit local `40dcc6b`.
 
 ## Archivos
 

@@ -121,7 +121,7 @@ export function UsersPanel({ onNotice }: UsersPanelProps) {
         <div>
           <h1 className="stock-title">Usuarios</h1>
           <p className="mt-1 text-sm text-[#4a594d]">
-            Crea y gestiona cuentas del panel: almacén, ventas, planta exterior y recepción.
+            Crea y gestiona cuentas del panel: almacén, comercial B2B, preparación y entradas.
           </p>
         </div>
         <button
@@ -389,7 +389,7 @@ function UserDetail({
               label="Departamento / zona"
               value={draft.department}
               onChange={(v) => setDraft({ ...draft, department: v })}
-              placeholder="Invernadero A, Almacén principal…"
+              placeholder="Comercial B2B, Preparación de pedidos…"
               className="sm:col-span-2"
             />
             {!isNew && (

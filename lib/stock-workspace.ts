@@ -1,4 +1,4 @@
-import { ILURO_SUPPLIER, movements, products, reservations, stockTotals, type Movement, type Product, type Procedencia, type Reservation } from './demo-data'
+import { ILURO_SUPPLIER, movements, products, reservations, stockTotals, warehouseLocation, type Movement, type Product, type Procedencia, type Reservation } from './demo-data'
 
 export type StockWorkspace = {
   products: Product[]
@@ -20,6 +20,15 @@ export type StockEntry = {
   phytosanitaryPassport?: string
 }
 
+export type OrderDraft = {
+  reference: string
+  client: string
+  expiresOn: string
+  date: string
+  notes: string
+  lines: { productId: string; quantity: number }[]
+}
+
 export type StockMovementKind = 'Salida' | 'Merma' | 'Inmovilizado' | 'Liberación'
 
 export const INITIAL_STOCK: StockWorkspace = { products, movements, reservations, documents: [] }
@@ -28,7 +37,21 @@ const STORAGE_KEY = 'iluro-stock-workspace-v1'
 export function loadStock(): StockWorkspace {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')
-    if (saved && ['products','reservations','movements','documents'].every(key => Array.isArray(saved[key]))) return saved
+    if (saved && ['products','reservations','movements','documents'].every(key => Array.isArray(saved[key]))) {
+      const workspace = saved as StockWorkspace
+      return {
+        ...workspace,
+        products: workspace.products.map(product => ({
+          ...product,
+          location: warehouseLocation(product.location),
+          category: ['Plantas de interior', 'Plantas de exterior'].includes(product.category) ? 'Plantas' : product.category,
+          procedencias: product.procedencias.map(lot => ({
+            ...lot,
+            location: lot.location ? warehouseLocation(lot.location) : undefined,
+          })),
+        })),
+      }
+    }
   } catch { /* La sesión conserva los datos en memoria si no hay almacenamiento. */ }
   return INITIAL_STOCK
 }
@@ -124,6 +147,66 @@ export function reserveStock(state: StockWorkspace, reservation: Reservation, us
   return {
     ...state, products: state.products.map(item=>item.id === product.id ? updated : item),
     reservations: [reservation,...state.reservations],
-    movements: [log(product,'Reserva',-reservation.quantity,reservation.client,user,'out'),...state.movements],
+    movements: [log(product,'Reserva',-reservation.quantity,reservation.orderReference ? `${reservation.orderReference} · ${reservation.client}` : reservation.client,user,'out'),...state.movements],
+  }
+}
+
+export function reserveOrder(state: StockWorkspace, draft: OrderDraft, user: string): StockWorkspace {
+  const reference = draft.reference.trim()
+  const client = draft.client.trim()
+  if (!reference || !client || !draft.expiresOn || !draft.lines.length) throw new Error('Completa el pedido y añade al menos una referencia.')
+  if (state.reservations.some(line => line.orderReference && normalizeStockText(line.orderReference) === normalizeStockText(reference))) {
+    throw new Error('Ya existe un pedido con esa referencia.')
+  }
+
+  const orderId = crypto.randomUUID()
+  return draft.lines.reduce((current, line) => {
+    const product = current.products.find(item => item.id === line.productId)
+    if (!product) throw new Error('Una referencia del pedido ya no está disponible.')
+    return reserveStock(current, {
+      id: crypto.randomUUID(), orderId, orderReference: reference, client, product: product.name,
+      productId: product.id, quantity: line.quantity, date: draft.date, expiresOn: draft.expiresOn,
+      status: 'Activa', notes: draft.notes.trim(),
+    }, user)
+  }, state)
+}
+
+export function closeOrder(state: StockWorkspace, reservationId: string, operation: 'dispatch' | 'cancel', user: string): StockWorkspace {
+  const selected = state.reservations.find(line => line.id === reservationId)
+  if (!selected) throw new Error('El pedido ya no está disponible.')
+  const lines = selected.orderId ? state.reservations.filter(line => line.orderId === selected.orderId) : [selected]
+  if (lines.some(line => line.status !== 'Activa' && line.status !== 'Vencida')) throw new Error('Este pedido ya está cerrado.')
+
+  const products = [...state.products]
+  const movements: Movement[] = []
+  for (const line of lines) {
+    positive(line.quantity)
+    const index = products.findIndex(item => item.id === line.productId)
+    const product = products[index]
+    if (!product || stockTotals(product).reserved < line.quantity) {
+      throw new Error(`Revisa el stock reservado de «${line.product}» antes de cerrar el pedido.`)
+    }
+
+    let remaining = line.quantity
+    const procedencias = product.procedencias.map(lot => {
+      const quantity = Math.min(remaining, lot.reserved)
+      remaining -= quantity
+      return quantity ? {
+        ...lot, reserved: lot.reserved - quantity,
+        physical: operation === 'dispatch' ? lot.physical - quantity : lot.physical,
+      } : lot
+    })
+    products[index] = { ...product, procedencias }
+    const reason = `${operation === 'dispatch' ? 'Expedición' : 'Cancelación'} · ${line.orderReference || line.client}`
+    movements.push(log(product, operation === 'dispatch' ? 'Salida' : 'Liberación de pedido',
+      operation === 'dispatch' ? -line.quantity : line.quantity, reason, user, operation === 'dispatch' ? 'out' : 'neutral'))
+  }
+
+  const closedIds = new Set(lines.map(line => line.id))
+  return {
+    ...state, products, movements: [...movements, ...state.movements],
+    reservations: state.reservations.map(line => closedIds.has(line.id)
+      ? { ...line, status: operation === 'dispatch' ? 'Retirada' : 'Cancelada' }
+      : line),
   }
 }

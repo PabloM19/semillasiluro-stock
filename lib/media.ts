@@ -7,10 +7,10 @@ export function getProductImage(productId: string): string {
 }
 
 const locationImages: Record<string, string> = {
-  'Invernadero': '/iluro/plantios.webp',
-  'Zona de planta': '/iluro/cultivo.webp',
-  'Almacén principal': '/iluro/instalaciones.webp',
-  'Cuarentena fitosanitaria': '/iluro/ampliacion.webp',
+  'Plantíos y planta viva': '/iluro/plantios.webp',
+  'Planta ornamental y frutales': '/iluro/cultivo.webp',
+  'Semillas y formatos envasados': '/iluro/instalaciones.webp',
+  'Stock en revisión': '/iluro/ampliacion.webp',
 }
 
 export function getLocationImage(locationName: string): string {

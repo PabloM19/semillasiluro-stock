@@ -9,10 +9,7 @@ import {
   FileText,
   Minus,
   Plus,
-  Receipt,
   ScanLine,
-  Ticket,
-  Undo2,
 } from 'lucide-react'
 import { ReceptionCamera } from '@/components/reception-camera'
 import {
@@ -37,10 +34,6 @@ type Props = {
 
 const KIND_OPTIONS: { id: DocumentKind | 'auto'; label: string; hint: string; icon: typeof FileText }[] = [
   { id: 'albaran', label: 'Albarán', hint: 'Mercancía que acaba de llegar', icon: ClipboardList },
-  { id: 'factura', label: 'Factura', hint: 'Cobro del vivero o proveedor', icon: Receipt },
-  { id: 'pedido', label: 'Pedido', hint: 'Confirmación o pedido-albarán', icon: FileText },
-  { id: 'ticket', label: 'Ticket', hint: 'Ticket de compra o TPV', icon: Ticket },
-  { id: 'factura_rectificativa', label: 'Rectificativa', hint: 'Abono o corrección de factura', icon: Undo2 },
   { id: 'auto', label: 'No lo sé', hint: 'Que el lector lo detecte solo', icon: ScanLine },
 ]
 
@@ -188,7 +181,7 @@ export function ReceptionWizard({ onComplete, onCreateFicha }: Props) {
     <section className="overflow-hidden rounded-2xl border border-[#cfe0d2] bg-white">
       <div className="border-b border-[#d8eadb] bg-[#f3f8f3] px-5 py-5 sm:px-6">
         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#07653c]">Con documento</p>
-        <h2 className="mt-1 text-lg font-semibold text-[#093d28]">Leer factura, albarán o ticket</h2>
+        <h2 className="mt-1 text-lg font-semibold text-[#093d28]">Leer albarán de entrada</h2>
         <p className="mt-1 text-sm text-[#4a594d]">Escanea, sube un PDF o prueba un ejemplo de Iluro. El lector saca las líneas.</p>
       </div>
       <div className="flex gap-2 border-b border-[#e6eedb] px-5 py-4 sm:px-6">
@@ -214,8 +207,8 @@ export function ReceptionWizard({ onComplete, onCreateFicha }: Props) {
       <div className="px-5 py-5 sm:px-6">
         {step === 1 && (
           <div>
-            <h2 className="text-lg font-semibold text-[#093d28]">¿Qué tipo de documento es?</h2>
-            <p className="mt-1 text-sm text-[#4a594d]">Elige uno para aplicar la plantilla adecuada. Si no lo tienes claro, usa «No lo sé».</p>
+            <h2 className="text-lg font-semibold text-[#093d28]">¿Cómo quieres leer el albarán?</h2>
+            <p className="mt-1 text-sm text-[#4a594d]">Usa la plantilla de albarán o la detección automática si el formato es distinto.</p>
             <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
               {KIND_OPTIONS.map((option) => {
                 const Icon = option.icon

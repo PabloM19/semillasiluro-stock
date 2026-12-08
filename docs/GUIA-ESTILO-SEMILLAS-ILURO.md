@@ -63,12 +63,12 @@ La web se genera con Python 3 a partir de `contenido.json`, con HTML, CSS y Java
 ## Adaptación a stock interno
 
 - [CSS aplicado](../app/iluro-stock.css). Los tokens `--iluro-*` sirven de referencia para nuevos componentes. El panel toma del portal la cabecera verde bosque, los fondos verde claro y el acento de la sección activa. En el menú lateral, el acento ocupa el borde izquierdo.
-- Resumen abre por defecto y reúne referencias bajo mínimos, reservas vencidas o con vencimiento en los próximos siete días y movimientos recientes. Cada fila abre el registro correspondiente. Existencias comparte con la oferta profesional el encabezado con foto de cultivo, el selector de presentación, los filtros alineados y el listado con miniaturas y separadores.
+- Resumen abre por defecto y reúne referencias bajo mínimos, pedidos pendientes vencidos o con fecha límite en los próximos siete días y movimientos recientes. Cada fila abre el registro correspondiente. Existencias comparte con la oferta profesional el encabezado con foto de cultivo, el selector de presentación, los filtros alineados y el listado con miniaturas y separadores.
 - El menú lateral sigue el orden de Baby Plant. En escritorio se puede contraer para mostrar solo los iconos y en móvil se abre desde la cabecera. La búsqueda rápida, las notificaciones y la cuenta están en la cabecera.
 - Los filtros dan acceso por familia, estado, ubicación, nombre, SKU, código interno y lote. La fila presenta referencia y formato y permite desplegar sus lotes.
 - Distingue el código interno `IL-…` de la referencia pública del proveedor. El mismo producto puede aparecer con varios formatos y referencias. La unidad de control es el formato recibido: un pack, una bandeja, una caja o una unidad de venta según la referencia.
 - Usa los nombres del [catálogo semilla](../lib/iluro-catalogue.json). Sus 14 familias mantienen la clasificación del rediseño. Para datos de origen y locales del proyecto, consulta [Fuentes de imágenes](FUENTES-IMAGENES.json).
-- Prioriza disponible, reservado e inmovilizado. Una recepción suma al físico, una reserva cambia lo disponible, una salida o merma reduce el físico y una liberación devuelve el formato inmovilizado a disponibilidad.
+- Prioriza el stock disponible, comprometido y en revisión. Las entradas suman al físico. Los pedidos B2B comprometen formatos por referencia. Expedir un pedido reduce el físico y el compromiso. Cancelarlo recupera la disponibilidad.
 
 ## Hojas de estilo del rediseño
 

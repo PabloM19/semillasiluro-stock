@@ -5,7 +5,7 @@ import './iluro-stock.css'
 export const metadata: Metadata = {
   title: 'Stock interno · Semillas Iluro',
   robots: { index: false, follow: false },
-  description: 'Control de existencias, movimientos, reservas y recepción para el almacén de Semillas Iluro.',
+  description: 'Control de existencias, pedidos profesionales y expedición para el almacén de Semillas Iluro.',
   generator: 'Zerion',
   icons: {
     icon: '/iluro/favicon.png',
