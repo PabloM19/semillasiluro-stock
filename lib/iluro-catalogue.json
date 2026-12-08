@@ -1,0 +1,466 @@
+{
+  "families": [
+    {
+      "name": "Plantíos",
+      "slug": "plantios",
+      "icon": "/iluro/familias/plantios.png"
+    },
+    {
+      "name": "Semillas hortícolas",
+      "slug": "semillas-horticolas",
+      "icon": "/iluro/familias/semillas-horticolas.png"
+    },
+    {
+      "name": "Bulbos",
+      "slug": "bulbos",
+      "icon": "/iluro/familias/bulbos.png"
+    },
+    {
+      "name": "Cactus y Suculentas",
+      "slug": "cactus-y-suculentas",
+      "icon": "/iluro/familias/cactus-y-suculentas.png"
+    },
+    {
+      "name": "Árboles frutales",
+      "slug": "arboles-frutales",
+      "icon": "/iluro/familias/arboles-frutales.png"
+    },
+    {
+      "name": "Plantas",
+      "slug": "plantas",
+      "icon": "/iluro/familias/plantas.png"
+    },
+    {
+      "name": "Césped",
+      "slug": "cesped",
+      "icon": "/iluro/familias/cesped.png"
+    },
+    {
+      "name": "Bonsáis y Centros",
+      "slug": "bonsais-y-centros",
+      "icon": "/iluro/familias/bonsais-y-centros.png"
+    },
+    {
+      "name": "Terrarios",
+      "slug": "terrarios",
+      "icon": "/iluro/familias/terrarios.png"
+    },
+    {
+      "name": "Colección Hidropónica",
+      "slug": "coleccion-hidroponica",
+      "icon": "/iluro/familias/coleccion-hidroponica.png"
+    },
+    {
+      "name": "Orquídeas",
+      "slug": "orquideas",
+      "icon": "/iluro/familias/orquideas.png"
+    },
+    {
+      "name": "Rosas estabilizadas",
+      "slug": "rosas-estabilizadas",
+      "icon": "/iluro/familias/rosas-estabilizadas.png"
+    },
+    {
+      "name": "Legumbres",
+      "slug": "legumbres",
+      "icon": "/iluro/familias/legumbres.png"
+    },
+    {
+      "name": "Semillas de flores",
+      "slug": "semillas-de-flores",
+      "icon": "/iluro/familias/semillas-de-flores.png"
+    }
+  ],
+  "products": [
+    {
+      "id": "6242",
+      "name": "CALABAZA TROMPETA DE ALBENGA",
+      "reference": "H415",
+      "category": "Plantíos",
+      "subcategory": "PLANTA EN PACK (8 PACKS POR BANDEJA)",
+      "format": "Pack de 4 plantas",
+      "image": "/iluro/productos/6242.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/calabaza-trompeta-de-albenga/"
+    },
+    {
+      "id": "6505",
+      "name": "CALABAZA TROMPETA DE ALBENGA",
+      "reference": "H712",
+      "category": "Plantíos",
+      "subcategory": "PLANTA EN MACETA 10 CM",
+      "format": "Bandeja de 15 unidades",
+      "image": "/iluro/productos/6505.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/calabaza-trompeta-de-albenga-2/"
+    },
+    {
+      "id": "5138",
+      "name": "ACELGA VERDE PENCA BLANCA var. LUSIANA",
+      "reference": "H040",
+      "category": "Plantíos",
+      "subcategory": "PLANTA EN PACK (8 PACKS POR BANDEJA)",
+      "format": "Pack de 6 plantas",
+      "image": "/iluro/productos/5138.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/acelga-verde-penca-blanca-var-lusiana/"
+    },
+    {
+      "id": "5139",
+      "name": "ACELGA AMARILLA PENCA BLANCA",
+      "reference": "H041",
+      "category": "Plantíos",
+      "subcategory": "PLANTA EN PACK (8 PACKS POR BANDEJA)",
+      "format": "Pack de 6 plantas",
+      "image": "/iluro/productos/5139.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/acelga-amarilla-penca-blanca/"
+    },
+    {
+      "id": "5140",
+      "name": "TOMATE CUERNO DE LOS ANDES",
+      "reference": "HIN42",
+      "category": "Plantíos",
+      "subcategory": "PLANTA INJERTADA EN MACETA 14 CM",
+      "format": "Bandeja de 8 unidades",
+      "image": "/iluro/productos/5140.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/tomate-san-marzano-gigante-var-cornabel-f1/"
+    },
+    {
+      "id": "6162",
+      "name": "ACELGA SUIZA MULTICOLOR var. BRIGHT LIGHT F1",
+      "reference": "H044",
+      "category": "Plantíos",
+      "subcategory": "PLANTA EN PACK (8 PACKS POR BANDEJA)",
+      "format": "Pack de 6 plantas",
+      "image": "/iluro/productos/6162.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/acelga-suiza-multicolor-var-bright-light-f1/"
+    },
+    {
+      "id": "5144",
+      "name": "ACELGA VERDE PENCA ANCHA",
+      "reference": "",
+      "category": "Semillas hortícolas",
+      "subcategory": "Hortícolas",
+      "format": "Caja de 20 sobres",
+      "image": "/iluro/productos/5144.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/acelga-verde-penca-ancha/"
+    },
+    {
+      "id": "5146",
+      "name": "ACELGA AMARILLA",
+      "reference": "",
+      "category": "Semillas hortícolas",
+      "subcategory": "Hortícolas",
+      "format": "Caja de 20 sobres",
+      "image": "/iluro/productos/5146.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/acelga-amarilla/"
+    },
+    {
+      "id": "5148",
+      "name": "ACHICORIA DE VERANO",
+      "reference": "",
+      "category": "Semillas hortícolas",
+      "subcategory": "Hortícolas",
+      "format": "Caja de 30 sobres",
+      "image": "/iluro/productos/5148.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/achicoria-de-verano/"
+    },
+    {
+      "id": "4152",
+      "name": "TULIPÁN AKELA",
+      "reference": "",
+      "category": "Bulbos",
+      "subcategory": "COLECCIÓN BLACK · Otoño",
+      "format": "Bolsa de 5 bulbos",
+      "image": "/iluro/productos/4152.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/tulipan-akela/"
+    },
+    {
+      "id": "4153",
+      "name": "TULIPÁN BAHAMA",
+      "reference": "",
+      "category": "Bulbos",
+      "subcategory": "COLECCIÓN BLACK · Otoño",
+      "format": "Bolsa de 5 bulbos",
+      "image": "/iluro/productos/4153.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/tulipan-bahama/"
+    },
+    {
+      "id": "4154",
+      "name": "TULIPÁN BELCANTO",
+      "reference": "",
+      "category": "Bulbos",
+      "subcategory": "COLECCIÓN BLACK · Otoño",
+      "format": "Bolsa de 5 bulbos",
+      "image": "/iluro/productos/4154.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/tulipan-belcanto/"
+    },
+    {
+      "id": "4161",
+      "name": "TULIPÁN DON QUICHOTTE",
+      "reference": "0105ILLB0",
+      "category": "Bulbos",
+      "subcategory": "COLECCIÓN BLACK · Otoño",
+      "format": "Bolsa de bulbos",
+      "image": "/iluro/productos/4161.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/tulipan-don-quichotte/"
+    },
+    {
+      "id": "4173",
+      "name": "TULIPÁN QUEEN OF NIGHT",
+      "reference": "0242ILLB0",
+      "category": "Bulbos",
+      "subcategory": "COLECCIÓN BLACK · Otoño",
+      "format": "Bolsa de bulbos",
+      "image": "/iluro/productos/4173.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/tulipan-queen-of-night/"
+    },
+    {
+      "id": "4100",
+      "name": "ECHINOCACTUS GRUSONII BREVISPINUS",
+      "reference": "1000229",
+      "category": "Cactus y Suculentas",
+      "subcategory": "Maceta 10.5 Collection",
+      "format": "Maceta",
+      "image": "/iluro/productos/4100.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/echinocactus-grusonii-brevispinus/"
+    },
+    {
+      "id": "4097",
+      "name": "ASTROPHYTUM MYRIOSTIGMA QUADRICOSTATUM",
+      "reference": "1000062",
+      "category": "Cactus y Suculentas",
+      "subcategory": "Maceta 10.5 Collection",
+      "format": "Maceta",
+      "image": "/iluro/productos/4097.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/astrophytum-myriostigma-quadricostatum/"
+    },
+    {
+      "id": "4079",
+      "name": "CRASSULA GARNET LOTUS",
+      "reference": "1001001",
+      "category": "Cactus y Suculentas",
+      "subcategory": "Maceta 10.5 Collection",
+      "format": "Maceta",
+      "image": "/iluro/productos/4079.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/crassula-garnet-lotus/"
+    },
+    {
+      "id": "4077",
+      "name": "MAMMILLARIA HAHNIANA",
+      "reference": "1000465",
+      "category": "Cactus y Suculentas",
+      "subcategory": "Maceta 10.5 Collection",
+      "format": "Maceta",
+      "image": "/iluro/productos/4077.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/mammillaria-hahniana-2/"
+    },
+    {
+      "id": "3623",
+      "name": "ADROMISCHUS ARUGULA",
+      "reference": "5500015",
+      "category": "Cactus y Suculentas",
+      "subcategory": "Maceta 5.5",
+      "format": "Maceta",
+      "image": "/iluro/productos/3623.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/adromischus-arugula/"
+    },
+    {
+      "id": "3625",
+      "name": "KIWI AEONIUM",
+      "reference": "5500017",
+      "category": "Cactus y Suculentas",
+      "subcategory": "Maceta 5.5",
+      "format": "Maceta",
+      "image": "/iluro/productos/3625.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/kiwi-aeonium/"
+    },
+    {
+      "id": "5582",
+      "name": "ALBARICOQUERO – BULIDA",
+      "reference": "53 3F3F100",
+      "category": "Árboles frutales",
+      "subcategory": "3 AÑOS · Frutales",
+      "format": "Frutal en maceta",
+      "image": "/iluro/productos/5582.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/albaricoquero-bulida/"
+    },
+    {
+      "id": "5584",
+      "name": "ALBARICOQUERO – CURROT",
+      "reference": "53 3F3F110",
+      "category": "Árboles frutales",
+      "subcategory": "3 AÑOS · Frutales",
+      "format": "Frutal en maceta Ø 25",
+      "image": "/iluro/productos/5584.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/albaricoquero-kurrot/"
+    },
+    {
+      "id": "5586",
+      "name": "ALBARICOQUERO – TADEU",
+      "reference": "53 3F3F120",
+      "category": "Árboles frutales",
+      "subcategory": "3 AÑOS · Frutales",
+      "format": "Frutal en maceta Ø 25",
+      "image": "/iluro/productos/5586.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/albaricoquero-tadeu/"
+    },
+    {
+      "id": "4962",
+      "name": "BACCARA PERFUMADO",
+      "reference": "0056ILCA0",
+      "category": "Plantas",
+      "subcategory": "Rosales",
+      "format": "Rosal en caja",
+      "image": "/iluro/productos/4962.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/baccara-perfumado/"
+    },
+    {
+      "id": "4964",
+      "name": "CARLA",
+      "reference": "0059ILCA0",
+      "category": "Plantas",
+      "subcategory": "Rosales",
+      "format": "Rosal en caja",
+      "image": "/iluro/productos/4964.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/carla/"
+    },
+    {
+      "id": "4966",
+      "name": "CHRYSLER IMPERIAL PERFUMADO",
+      "reference": "0060ILCA0",
+      "category": "Plantas",
+      "subcategory": "Rosales",
+      "format": "Rosal en caja",
+      "image": "/iluro/productos/4966.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/chrysler-imperial-perfumado/"
+    },
+    {
+      "id": "4892",
+      "name": "MEZCLA DE SEMILLAS DE CÉSPED 7 DÍAS, 1 KILO",
+      "reference": "CE7D 7D1",
+      "category": "Césped",
+      "subcategory": "Caja de 1kg",
+      "format": "Caja de 12 × 1 kg",
+      "image": "/iluro/productos/4892.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/mezcla-de-semillas-de-cesped-7-dias-1-kilo/"
+    },
+    {
+      "id": "4894",
+      "name": "MEZCLA DE SEMILLAS DE CÉSPED 7 DÍAS, 3 KILOS",
+      "reference": "CE7D 7D2",
+      "category": "Césped",
+      "subcategory": "Caja de 3kg",
+      "format": "Caja de 6 × 3 kg",
+      "image": "/iluro/productos/4894.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/mezcla-de-semillas-de-cesped-7-dias-3-kilos/"
+    },
+    {
+      "id": "4896",
+      "name": "MEZCLA DE SEMILLAS DE CÉSPED 7 DÍAS, 5 KILOS",
+      "reference": "CE7D 7D3",
+      "category": "Césped",
+      "subcategory": "Sacos de 5kg",
+      "format": "Caja de 7 × 5 kg",
+      "image": "/iluro/productos/4896.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/mezcla-de-semillas-de-cesped-7-dias-5-kilos/"
+    },
+    {
+      "id": "9259",
+      "name": "Composición Terrario Cilindrio Pequeño M/10",
+      "reference": "TR-001",
+      "category": "Terrarios",
+      "subcategory": "",
+      "format": "Terrario Ø 10 cm",
+      "image": "/iluro/productos/9259.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/composicion-terrario-cilindrio-piccolo-m-10/"
+    },
+    {
+      "id": "9260",
+      "name": "Composición Terrario Cápsula Pequeña M/12",
+      "reference": "TR-015",
+      "category": "Terrarios",
+      "subcategory": "",
+      "format": "Terrario Ø 12 cm",
+      "image": "/iluro/productos/9260.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/composicion-terrario-capsula-pequena-m-12/"
+    },
+    {
+      "id": "9173",
+      "name": "Orquídea Phalaenolepsis 3 St. Michelangelo M/12",
+      "reference": "ORQ-040",
+      "category": "Orquídeas",
+      "subcategory": "",
+      "format": "Maceta Ø 12 cm",
+      "image": "/iluro/productos/9173.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/orquidea-phalaenolepsis-3-st-michelangelo-m-12/"
+    },
+    {
+      "id": "9175",
+      "name": "Orquídea Phalaenopsis 2 St. Michelangelo M/12",
+      "reference": "ORQ-045",
+      "category": "Orquídeas",
+      "subcategory": "",
+      "format": "Maceta Ø 12 cm",
+      "image": "/iluro/productos/9175.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/orquidea-phalaenopsis-2-st-michelangelo-m-12/"
+    },
+    {
+      "id": "9219",
+      "name": "Bonsái Microcarpa con Maceta M/25",
+      "reference": "BON-030",
+      "category": "Bonsáis y Centros",
+      "subcategory": "Bonsáis",
+      "format": "Maceta Ø 25 cm",
+      "image": "/iluro/productos/9219.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/bonsai-microcarpa-gr-1000-cer-cinese/"
+    },
+    {
+      "id": "9222",
+      "name": "Bonsái Ficus Ginseng 750gr Microcarpa con Maceta M/24",
+      "reference": "BON-020",
+      "category": "Bonsáis y Centros",
+      "subcategory": "Bonsáis",
+      "format": "Maceta Ø 24 cm",
+      "image": "/iluro/productos/9222.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/bonsai-ficus-ginseng-750gr-microcarpa-con-maceta-m-24/"
+    },
+    {
+      "id": "9881",
+      "name": "ANTHURIUM HIDROPÓNICA M/15",
+      "reference": "HI-001",
+      "category": "Colección Hidropónica",
+      "subcategory": "",
+      "format": "Maceta Ø 15 cm",
+      "image": "/iluro/productos/9881.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/anthurium-hidroponica-m-15/"
+    },
+    {
+      "id": "9888",
+      "name": "CLUSIA HIDROPONICA M/15",
+      "reference": "HI-005",
+      "category": "Colección Hidropónica",
+      "subcategory": "",
+      "format": "Maceta Ø 15 cm",
+      "image": "/iluro/productos/9888.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/clusia-hidroponica-m-15/"
+    },
+    {
+      "id": "9302",
+      "name": "Rosa Estabilizada 8×8",
+      "reference": "RS-RS04",
+      "category": "Rosas estabilizadas",
+      "subcategory": "",
+      "format": "Rosa de 8 × 8 cm",
+      "image": "/iluro/productos/9302.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/rosa-estabilizada-8x8/"
+    },
+    {
+      "id": "9304",
+      "name": "Rosa Estabilizada 6×6",
+      "reference": "RS-RS03",
+      "category": "Rosas estabilizadas",
+      "subcategory": "",
+      "format": "Rosa de 6 × 6 cm",
+      "image": "/iluro/productos/9304.webp",
+      "sourceUrl": "https://semillasiluro.com/producto/rosa-estabilizada-6x6/"
+    }
+  ]
+}
