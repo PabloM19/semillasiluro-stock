@@ -17,7 +17,7 @@ La guía reutilizable está en [Guía de estilo de Semillas Iluro](docs/GUIA-EST
 
 ## Operativa de la maqueta
 
-- **Catálogo.** Las familias, referencias, productos y formatos vienen del catálogo del rediseño. Las ubicaciones por tipo de formato son ejemplos operativos. Las existencias, los lotes y los pedidos iniciales son de demostración.
+- **Catálogo.** Las familias, referencias, productos y formatos vienen del catálogo del rediseño. Las zonas son una propuesta para la maqueta, con fotos de catálogo e instalaciones de Iluro. La preparación y la expedición se operan desde Pedidos B2B. Las existencias, los lotes y los pedidos iniciales son de demostración.
 - **Pedidos B2B.** Un pedido admite varias referencias. Al reservarlo baja la disponibilidad. Al expedirlo bajan el stock físico y el reservado. Al cancelarlo se libera el reservado. Cada operación queda en Movimientos.
 - **Entradas de stock.** Registra el alta manual por referencia, lote y ubicación. Puedes importar desde un albarán como paso opcional. El archivo de prueba usa un formato ficticio.
 - **Alcance.** El acceso y los perfiles sirven para probar la interfaz. El stock se guarda en el navegador. La conexión con el portal de compras, los datos compartidos y la operativa real requerirán integración.

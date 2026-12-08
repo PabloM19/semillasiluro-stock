@@ -45,7 +45,7 @@ import {
   activityLog,
   iluroFamilies,
   computeAppMetrics,
-  iluroLocations,
+  WAREHOUSE_ZONES,
   productStatus,
   products,
   stockTotals,
@@ -57,7 +57,7 @@ import {
   type Reservation,
 } from '@/lib/demo-data'
 import { expiryStatus } from '@/lib/reservation-expiry'
-import { getLocationImage, getProductImage } from '@/lib/media'
+import { getProductImage } from '@/lib/media'
 
 import { INITIAL_STOCK, loadStock, saveStock, moveStock, receiveStock, reserveOrder, closeOrder, normalizeStockText, type OrderDraft, type StockEntry, type StockWorkspace } from '@/lib/stock-workspace'
 import { StockMovementForm } from '@/components/stock-movement-form'
@@ -264,6 +264,7 @@ function PageContent() {
               setFilter={setFilter}
               zoneFilter={zoneFilter}
               setZoneFilter={setZoneFilter}
+              locations={metrics.locations}
               query={query}
               setQuery={setQuery}
               selected={selected}
@@ -292,7 +293,7 @@ function PageContent() {
             onCloseOrder={(id, operation) => updateStock(current => closeOrder(current, id, operation, profile.displayName),
               operation === 'dispatch' ? 'Expedición registrada.' : 'Pedido cancelado. Stock liberado.')} />}
           {active === 'Recepción' && <Reception onEntry={receiveEntry} onDocument={receiveDocument} products={stock.products} createOnly={createOnly} />}
-          {active === 'Ubicaciones' && <Locations locations={metrics.locations} onLocation={name => { go('Existencias'); setZoneFilter(name) }} />}
+          {active === 'Ubicaciones' && <Locations locations={metrics.locations} onOrders={() => go('Reservas')} onLocation={name => { go('Existencias'); setZoneFilter(name) }} />}
           {active === 'Informes' && <Reports action={action} metrics={metrics} />}
           {active === 'Usuarios' && isAdmin && <UsersPanel onNotice={action} />}
           {active === 'Usuarios' && !isAdmin && (
@@ -559,6 +560,7 @@ function Inventory({
   setFilter,
   zoneFilter,
   setZoneFilter,
+  locations,
   query,
   setQuery,
   selected,
@@ -579,6 +581,7 @@ function Inventory({
   setFilter: (f: string) => void
   zoneFilter: string
   setZoneFilter: (location: string) => void
+  locations: AppMetrics['locations']
   query: string
   setQuery: (q: string) => void
   selected: string[]
@@ -650,7 +653,8 @@ function Inventory({
           <div>
             <label htmlFor="stock-filter-zone">Ubicación</label>
             <select id="stock-filter-zone" value={zoneFilter} onChange={(e) => setZoneFilter(e.target.value)}>
-              {['Todas', ...iluroLocations].map(zone => <option key={zone}>{zone}</option>)}
+              <option>Todas</option>
+              {locations.map(location => <option key={location.name}>{location.name}</option>)}
             </select>
           </div>
         </div>
@@ -1045,22 +1049,46 @@ function Reception({ onEntry, onDocument, products, createOnly }: { onEntry: (en
   )
 }
 
-function Locations({ locations, onLocation }: { locations: AppMetrics['locations']; onLocation: (name: string) => void }) {
+function Locations({ locations, onLocation, onOrders }: {
+  locations: AppMetrics['locations']
+  onLocation: (name: string) => void
+  onOrders: () => void
+}) {
+  const review = locations.find(location => location.name === WAREHOUSE_ZONES.review)
+
   return (
     <>
-      <Heading title="Zonas de almacén" subtitle="Consulta en qué zona se guarda cada referencia antes de preparar el pedido." />
-      <div className="grid gap-4 md:grid-cols-2">
-        {locations.map(location => (
-          <button type="button" key={location.name} onClick={() => onLocation(location.name)}
-            className="overflow-hidden rounded-2xl border bg-white text-left hover:border-[#9faf9e]">
-            <img src={getLocationImage(location.name)} alt="" className="h-28 w-full object-cover" />
-            <span className="block p-5">
-              <strong className="block">{location.name}</strong>
-              <span className="mt-1 block text-sm text-[#4a594d]">{location.description}</span>
-              <span className="mt-3 block font-semibold text-[#064b2e]">{location.items} referencias · {location.units.toLocaleString('es-ES')} formatos</span>
+      <Heading title="Zonas de almacén" subtitle="Propuesta para la maqueta. Organiza el stock por formato y consulta los lotes de cada zona." />
+      <div className="stock-zone-grid">
+        {locations.filter(location => location !== review).map(location => (
+          <button type="button" className="stock-zone-card" key={location.name} onClick={() => onLocation(location.name)}
+            aria-label={`Ver existencias de ${location.name}`}>
+            {location.photo && (
+              <span className="stock-zone-media">
+                <img src={location.photo.src} alt="" data-fit={location.photo.fit} loading="lazy" />
+                <span>{location.photo.caption}</span>
+              </span>
+            )}
+            <span className="stock-zone-body">
+              <strong className="stock-zone-title">{location.name}</strong>
+              <span className="stock-zone-description">{location.description}</span>
+              <span className="stock-zone-count">{location.items} referencias · {location.units.toLocaleString('es-ES')} formatos</span>
             </span>
+            <span className="stock-zone-action">Ver existencias <ChevronRight size={16} aria-hidden /></span>
           </button>
         ))}
+      </div>
+      <div className="stock-zone-operations" aria-label="Operaciones de almacén">
+        <button type="button" onClick={onOrders}>
+          <Truck size={20} aria-hidden />
+          <span><strong>Preparación y expedición</strong><small>Revisa los pedidos profesionales y registra las salidas desde Pedidos B2B.</small></span>
+          <ChevronRight size={16} aria-hidden />
+        </button>
+        {review && <button type="button" onClick={() => onLocation(review.name)}>
+          <Lock size={19} aria-hidden />
+          <span><strong>{review.name}</strong><small>{review.description} · {review.immobilized.toLocaleString('es-ES')} formatos inmovilizados</small></span>
+          <ChevronRight size={16} aria-hidden />
+        </button>}
       </div>
     </>
   )

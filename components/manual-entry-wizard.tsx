@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Check, ChevronLeft, ChevronRight, Leaf, Search, Sparkles } from 'lucide-react'
-import { iluroFamilies, iluroLocations, ILURO_SUPPLIER, type Product } from '@/lib/demo-data'
+import { iluroFamilies, iluroLocations, ILURO_SUPPLIER, WAREHOUSE_ZONES, type Product } from '@/lib/demo-data'
 import { type StockEntry } from '@/lib/stock-workspace'
 import { getProductImage } from '@/lib/media'
 
@@ -85,7 +85,7 @@ export function ManualEntryWizard({ onComplete, products, initialQuery = '', cre
   const [suggestion, setSuggestion] = useState<Product | null>(null)
   const [newName, setNewName] = useState('')
   const [category, setCategory] = useState(CATEGORIES[0] ?? 'Plantíos')
-  const [location, setLocation] = useState(LOCATIONS[0] ?? 'Plantíos y planta viva')
+  const [location, setLocation] = useState<string>(WAREHOUSE_ZONES.dry)
   const [quantity, setQuantity] = useState('12')
   const [lot, setLot] = useState('')
   const [cost, setCost] = useState('')
@@ -162,7 +162,7 @@ export function ManualEntryWizard({ onComplete, products, initialQuery = '', cre
     setIsNew(true)
     setNewName(typed)
     setCategory(CATEGORIES[0] ?? 'Plantíos')
-    setLocation(LOCATIONS[0] ?? 'Plantíos y planta viva')
+    setLocation(WAREHOUSE_ZONES.dry)
     setError('')
     setStep(2)
   }
@@ -179,7 +179,7 @@ export function ManualEntryWizard({ onComplete, products, initialQuery = '', cre
     setNewName(query.trim())
     setSuggestion(null)
     setCategory(CATEGORIES[0] ?? 'Plantíos')
-    setLocation(LOCATIONS[0] ?? 'Plantíos y planta viva')
+    setLocation(WAREHOUSE_ZONES.dry)
     setError('')
     setStep(2)
   }
@@ -212,7 +212,7 @@ export function ManualEntryWizard({ onComplete, products, initialQuery = '', cre
     setPhytosanitaryPassport('')
     setError('')
     setCategory(CATEGORIES[0] ?? 'Plantíos')
-    setLocation(LOCATIONS[0] ?? 'Plantíos y planta viva')
+    setLocation(WAREHOUSE_ZONES.dry)
   }
 
   const confirm = () => {

@@ -70,6 +70,12 @@ La web se genera con Python 3 a partir de `contenido.json`, con HTML, CSS y Java
 - Usa los nombres del [catálogo semilla](../lib/iluro-catalogue.json). Sus 14 familias mantienen la clasificación del rediseño. Para datos de origen y locales del proyecto, consulta [Fuentes de imágenes](FUENTES-IMAGENES.json).
 - Prioriza el stock disponible, comprometido y en revisión. Las entradas suman al físico. Los pedidos B2B comprometen formatos por referencia. Expedir un pedido reduce el físico y el compromiso. Cancelarlo recupera la disponibilidad.
 
+## Zonas de almacén
+
+El panel propone zonas para semillas y envasados, plantíos de campaña y planta en maceta. La preparación y expedición enlaza con Pedidos B2B. Los lotes separados para revisión conservan su propio acceso. Los nombres de las zonas y las cantidades son de la maqueta.
+
+Iluro documenta la venta de plantíos, cactus y suculentas, y anunció una ampliación con invernadero y reparto propio. Las tarjetas utilizan una caja del catálogo, el exterior del invernadero y una foto de los cactus en Iberflora. [Catálogo](https://semillasiluro.com/tienda/) · [Nuevas instalaciones](https://semillasiluro.com/nuevas-instalaciones/) · [Iberflora](https://semillasiluro.com/feria-internacional-iberflora_2024/)
+
 ## Hojas de estilo del rediseño
 
 - Web pública. [Base y componentes](css-referencia/iluro.css), [catálogo](css-referencia/catalogo.css), [tarjetas de producto](css-referencia/tarjetas-producto.css) y [contacto](css-referencia/contacto.css).

@@ -66,24 +66,49 @@ export type AppMetrics = {
   }
   activity: { received: number; dispatched: number }
   reservationAlerts: ReservationAlert[]
-  locations: { name: string; description: string; items: number; units: number }[]
+  locations: ({ name: string; items: number; units: number; immobilized: number } & WarehouseZoneDisplay)[]
 }
 
 export const iluroFamilies = catalogue.families
 export const ILURO_SUPPLIER = 'Semillas Iluro'
 
-const LOCATION_META: Record<string, string> = {
-  'Plantíos y planta viva': 'Bandejas y formatos vivos en preparación.',
-  'Planta ornamental y frutales': 'Macetas, cajas y bandejas de planta ornamental.',
-  'Semillas y formatos envasados': 'Sobres, cajas, bulbos y otros formatos envasados.',
-  'Stock en revisión': 'Lotes pendientes de revisión y separados del stock disponible.',
+export const WAREHOUSE_ZONES = {
+  dry: 'Semillas, bulbos y envasados',
+  campaign: 'Plantíos de campaña',
+  potted: 'Cactus y planta en maceta',
+  review: 'Lotes en revisión',
+} as const
+
+type WarehouseZoneDisplay = {
+  description: string
+  photo?: { src: string; caption: string; fit?: 'contain' }
+}
+
+const LOCATION_META: Record<string, WarehouseZoneDisplay> = {
+  [WAREHOUSE_ZONES.dry]: {
+    description: 'Sobres, cajas y sacos de semillas y césped, bulbos y otros formatos envasados.',
+    photo: { src: '/iluro/productos/4892.webp', caption: 'Caja de semilla de césped del catálogo', fit: 'contain' },
+  },
+  [WAREHOUSE_ZONES.campaign]: {
+    description: 'Bandejas, packs y macetas de plantíos para la preparación de pedidos de campaña.',
+    photo: { src: '/iluro/zonas/invernadero-iluro.webp', caption: 'Exterior del invernadero de Iluro' },
+  },
+  [WAREHOUSE_ZONES.potted]: {
+    description: 'Cactus, suculentas, frutales y planta ornamental en maceta, bandeja o expositor.',
+    photo: { src: '/iluro/zonas/cactus-iberflora.webp', caption: 'Cactus y suculentas de Iluro en Iberflora' },
+  },
+  [WAREHOUSE_ZONES.review]: { description: 'Espacio para lotes separados físicamente y pendientes de revisión.' },
 }
 
 const previousLocations: Record<string, string> = {
-  'Invernadero': 'Plantíos y planta viva',
-  'Zona de planta': 'Planta ornamental y frutales',
-  'Almacén principal': 'Semillas y formatos envasados',
-  'Cuarentena fitosanitaria': 'Stock en revisión',
+  'Invernadero': WAREHOUSE_ZONES.campaign,
+  'Plantíos y planta viva': WAREHOUSE_ZONES.campaign,
+  'Zona de planta': WAREHOUSE_ZONES.potted,
+  'Planta ornamental y frutales': WAREHOUSE_ZONES.potted,
+  'Almacén principal': WAREHOUSE_ZONES.dry,
+  'Semillas y formatos envasados': WAREHOUSE_ZONES.dry,
+  'Cuarentena fitosanitaria': WAREHOUSE_ZONES.review,
+  'Stock en revisión': WAREHOUSE_ZONES.review,
 }
 
 export const iluroLocations = Object.keys(LOCATION_META)
@@ -92,9 +117,12 @@ export function warehouseLocation(location: string) {
 }
 
 function initialLocation(category: string) {
-  if (['Plantíos', 'Orquídeas', 'Colección Hidropónica'].includes(category)) return 'Plantíos y planta viva'
-  if (['Plantas', 'Árboles frutales', 'Cactus y Suculentas', 'Bonsáis y Centros'].includes(category)) return 'Planta ornamental y frutales'
-  return 'Semillas y formatos envasados'
+  if (category === 'Plantíos') return WAREHOUSE_ZONES.campaign
+  if ([
+    'Plantas', 'Árboles frutales', 'Cactus y Suculentas', 'Bonsáis y Centros',
+    'Orquídeas', 'Terrarios', 'Colección Hidropónica',
+  ].includes(category)) return WAREHOUSE_ZONES.potted
+  return WAREHOUSE_ZONES.dry
 }
 
 export const products: Product[] = catalogue.products.map((item, index) => {
@@ -102,7 +130,7 @@ export const products: Product[] = catalogue.products.map((item, index) => {
   const immobilized = index === 12 ? 6 : 0
   return {
     ...item, internalCode: `IL-${item.id}`,
-    location: immobilized ? 'Stock en revisión' : initialLocation(item.category),
+    location: immobilized ? WAREHOUSE_ZONES.review : initialLocation(item.category),
     procedencias: [{
       id: `l-${item.id}`, supplier: ILURO_SUPPLIER, cost: '', margin: '',
       physical: opening, reserved: index === 0 ? 6 : index === 3 ? 3 : 0, immobilized,
@@ -177,24 +205,25 @@ export function computeAppMetrics(stock = products, history = movements, commitm
   const received = history.filter(move => move.type === 'Entrada').reduce((total, move) => total + move.quantity, 0)
   const dispatched = history.filter(move => move.type === 'Salida').reduce((total, move) => total + Math.abs(move.quantity), 0)
 
-  const locationStats = new Map<string, { items: number; units: number }>()
+  const locationStats = new Map<string, { items: number; units: number; immobilized: number }>()
   stock.forEach(product => {
     const seen = new Set<string>()
     for (const lot of product.procedencias) {
       const location = lot.location || product.location
-      const summary = locationStats.get(location) ?? { items: 0, units: 0 }
+      const summary = locationStats.get(location) ?? { items: 0, units: 0, immobilized: 0 }
       summary.units += lot.physical
+      summary.immobilized += lot.immobilized
       if (!seen.has(location)) summary.items++
       seen.add(location)
       locationStats.set(location,summary)
     }
   })
 
-  const locations = [...locationStats.entries()].map(([name, stats]) => ({
+  const names = new Set([...iluroLocations, ...locationStats.keys()])
+  const locations = [...names].map(name => ({
     name,
-    description: LOCATION_META[name] ?? 'Ubicación de almacén.',
-    items: stats.items,
-    units: stats.units,
+    ...(LOCATION_META[name] ?? { description: 'Ubicación de almacén.' }),
+    ...(locationStats.get(name) ?? { items: 0, units: 0, immobilized: 0 }),
   }))
 
   return {

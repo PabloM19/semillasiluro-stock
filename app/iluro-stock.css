@@ -621,3 +621,62 @@ html[data-density=spacious] .stock-content { padding-top: 34px; }
 .stock-optional-import { margin-top: 25px; padding: 0 12px; border: 1px solid var(--iluro-line); border-radius: var(--iluro-panel); }
 .stock-optional-import summary { padding: 13px 5px; cursor: pointer; color: var(--iluro-deep); font-size: .85rem; font-weight: 720; }
 .stock-optional-import[open] { padding-bottom: 12px; }
+
+.stock-zone-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+  gap: 16px;
+}
+.stock-zone-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--iluro-line);
+  border-radius: var(--iluro-panel);
+  background: white;
+  text-align: left;
+}
+.stock-zone-card:hover { border-color: var(--iluro-focus); }
+.stock-zone-media { display: grid; background: #eaf1e4; }
+.stock-zone-media img { width: 100%; height: clamp(150px, 16vw, 215px); object-fit: cover; object-position: center 62%; }
+.stock-zone-media img[data-fit=contain] { padding: 8px; object-fit: contain; mix-blend-mode: multiply; }
+.stock-zone-media > span { padding: 6px 12px; color: var(--iluro-muted); font-size: .73rem; }
+.stock-zone-body { display: grid; gap: 6px; padding: 16px 14px; }
+.stock-zone-title { color: var(--iluro-ink); font-size: clamp(1rem, 1.65vw, 1.23rem); line-height: 1.18; letter-spacing: -.025em; }
+.stock-zone-description { color: var(--iluro-muted); font-size: .86rem; }
+.stock-zone-count { color: var(--iluro-deep); font-size: .8rem; font-variant-numeric: tabular-nums; font-weight: 720; }
+.stock-zone-action {
+  display: flex;
+  width: 100%;
+  min-height: 45px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-inline: 14px;
+  border-top: 1px solid var(--iluro-line);
+  color: var(--iluro-deep);
+  font-size: .8rem;
+  font-weight: 720;
+}
+.stock-zone-card:hover .stock-zone-action { background: var(--iluro-mist); }
+.stock-zone-operations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 10px 14px;
+  margin-top: 18px;
+}
+.stock-zone-operations button {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 13px;
+  border: 1px solid var(--iluro-line);
+  border-radius: 9px;
+  color: var(--iluro-deep);
+  text-align: left;
+}
+.stock-zone-operations button:hover { background: var(--iluro-mist); }
+.stock-zone-operations strong { display: block; font-size: .88rem; font-weight: 730; }
+.stock-zone-operations small { display: block; color: var(--iluro-muted); font-size: .79rem; }
