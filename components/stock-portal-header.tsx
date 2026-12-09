@@ -22,10 +22,7 @@ export function StockPortalMasthead({ children, menuToggle }: { children?: React
           <img src="/iluro/logo.png" alt="Semillas Iluro" width="118" height="50" />
           <span>Stock interno</span>
         </div>
-        <div className={children ? 'stock-masthead-actions stock-masthead-signed-in' : 'stock-masthead-actions'}>
-          <PublicWebsiteLink className="stock-public-link" />
-          {children}
-        </div>
+        {children && <div className="stock-masthead-actions">{children}</div>}
       </div>
     </div>
   )

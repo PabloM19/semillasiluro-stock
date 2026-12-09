@@ -84,16 +84,6 @@
 }
 .stock-identity span { font-size: clamp(.85rem, 1.5vw, 1.14rem); font-weight: 720; line-height: 1.15; }
 .stock-masthead-actions { gap: 4px; color: #e9f4e4; }
-.stock-public-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  font-size: .87rem;
-  font-weight: 670;
-}
-.stock-masthead-signed-in .stock-public-link { margin-right: 12px; }
-.stock-public-link:hover { color: white; }
 .stock-header-icon, .stock-account-button {
   display: inline-flex;
   justify-content: center;
@@ -427,7 +417,7 @@ html[data-density=spacious] .stock-content { padding-top: 34px; }
   .stock-login-grid { grid-template-columns: minmax(0, 1fr); max-width: 480px; }
   .stock-login-grid figure { min-height: 145px; }
   .stock-identity img { width: 88px; }
-  .stock-masthead-signed-in .stock-public-link, .stock-help-shortcut { display: none; }
+  .stock-help-shortcut { display: none; }
   .stock-search-popover { right: -88px; }
   .stock-inventory-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .stock-inventory-filters :is(input, select), .stock-search-popover input,
